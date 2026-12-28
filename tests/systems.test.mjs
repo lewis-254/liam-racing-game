@@ -18,12 +18,12 @@ import { Driver } from '../public/src/race/ai.js';
 import { eventCfg, place, SAVE } from './support/live.mjs';
 import { race, rivals, run } from './support/drive.mjs';
 
-/** A race under way, with everything a rule may ask of it. said and radio collect what the player is told. */
+/** A race under way, with everything a rule may ask of it. said and noted collect what the player is told. */
 async function under(cfg, Rule) {
   const w = await place(cfg),
     s = race(w, cfg),
     said = [],
-    radio = [];
+    noted = [];
   const r = {
     session: s,
     track: w.track,
@@ -37,7 +37,7 @@ async function under(cfg, Rule) {
     cams: [{ hit() {} }],
     views: [{ fx: {} }],
     huds: [{ say: t => said.push(t) }],
-    radio: k => radio.push(k),
+    note: k => noted.push(k),
     mine: c => s.players.indexOf(c),
     fail: why => {
       r.extra.failed = why;
@@ -52,7 +52,7 @@ async function under(cfg, Rule) {
     r,
     rule,
     said,
-    radio,
+    noted,
     you: s.player,
     wait: (t, press) => {
       for (let i = 0; i < t * 60; i++) s.update(1 / 60, press ? [press] : []);
@@ -155,7 +155,7 @@ test('the vents of Ziwa and Moto are awake in every kind of race but the one aga
         cams: [],
         settings: {},
         extra: {},
-        radio() {},
+        note() {},
       });
     const n = list.filter(x => x instanceof Geysers).length;
     for (const x of list) x.dispose?.();
@@ -194,7 +194,7 @@ test('the feathers for time in the air are there for whoever goes looking for ju
           cams: [],
           settings: {},
           extra: {},
-          radio() {},
+          note() {},
           mine: () => 0,
         };
       for (const x of await makeSystems(r)) s.add(x);
@@ -218,20 +218,15 @@ test('the feathers for time in the air are there for whoever goes looking for ju
   }
 });
 
-test('last one out: only Naserian says "You and me, then", and only if she is still there', async () => {
-  for (const here of [true, false]) {
-    const field = [{ carId: 'heroe', style: 'naserian', driver: 'naserian', name: 'Naserian' }, ...rivals(2)];
-    const { s, you, radio, wait, end } = await under({ world: 'ziwa', kind: 'elimination', every: 2, rivals: field }, Elimination),
-      her = s.cars.find(c => c.driver === 'naserian');
-    s.cars.forEach((c, i) => c.put(1000 - i * 60, 0, 0, 0)); // she is first of the three, and you are in front of them all
-    you.put(1500, 0, 0, 0);
-    if (!here) her.put(400, 0, 0, 0);
-    for (const c of s.cars) c.frozen = true;
-    wait(11);
-    assert.equal(s.order.filter(c => !c.out).length, 2);
-    assert.equal(radio.filter(k => k === 'two-left').length, here ? 1 : 0, here ? 'she is there' : 'she has gone home');
-    end();
-  }
+test('last one out: when only two are left, that is said once', async () => {
+  const { s, you, noted, wait, end } = await under({ world: 'ziwa', kind: 'elimination', every: 2, rivals: rivals(3) }, Elimination);
+  s.cars.forEach((c, i) => c.put(1000 - i * 60, 0, 0, 0));
+  you.put(1500, 0, 0, 0);
+  for (const c of s.cars) c.frozen = true;
+  wait(11);
+  assert.equal(s.order.filter(c => !c.out).length, 2);
+  assert.deepEqual(noted, ['two-left']);
+  end();
 });
 
 test('last one out: on the start line it tells the rule, not that somebody is last, and the clock waits for the start', () => {

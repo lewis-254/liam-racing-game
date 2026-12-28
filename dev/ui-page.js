@@ -109,11 +109,7 @@ if (screen === 'results') {
     unlock: get('unlock') || null,
   };
 }
-if (screen === 'scene') {
-  const { SCENES } = await import('/src/story/script.js');
-  const s = SCENES[get('scene', 'pwani-1:before')];
-  P.scene = { lines: s.lines.slice(N('from', 0)), place: s.place, id: get('scene', 'pwani-1:before') };
-}
+P.story = { id: get('story', 'pwani-1'), seconds: N('seconds', 0) };
 if (screen === 'hud') {
   const { runHud } = await import('./ui-hud-sim.js');
   runHud(ui, q);

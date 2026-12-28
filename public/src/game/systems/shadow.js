@@ -15,7 +15,6 @@ export default class Shadow {
   constructor(race) {
     this.race = race;
     this.k = 0;
-    this.total = 0;
     this.say = 0;
   }
   update(dt, S) {
@@ -34,10 +33,6 @@ export default class Shadow {
       const rate = (S.cfg.difficulty === 'pole' ? 0.07 : 0.13) + 0.055;
       p.warm(-rate * hold * dt);
       k.warm(rate * 0.35 * hold * dt);
-      this.total += dt * hold;
-      if (this.total > 0.8) {
-        this.race.radio('shadow');
-      }
     }
     this.say -= dt;
     if (hold > 0.5 && p.warmth > 0.05 && this.say <= 0) {

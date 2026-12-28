@@ -14,7 +14,7 @@ import { WORLDS } from './world/info.js';
 import { CAR_INFO } from './car/models/index.js';
 import { SPECS } from './car/specs.js';
 import { EVENTS, eventById, nextEvent } from './story/campaign.js';
-import { SCENES } from './story/script.js';
+import { STORY } from './story/script.js';
 import { Race } from './game/race.js';
 import { Backdrop } from './game/backdrop.js';
 import { Garage } from './game/garage.js';
@@ -92,6 +92,8 @@ export class Game {
     audio.volumes({ master: s.master, music: s.music, sfx: s.sfx, voice: s.voice });
     this.input.autoGas = s.autoGas !== false;
     this.input.tilt = !!s.tilt;
+    this.input.keen = Math.min(1.6, Math.max(0.6, +s.steering || 1));
+    ui.touch?.measure?.();
     const want = s.quality === 'auto' ? this.auto || quality.guess() : s.quality;
     if (want !== quality.tier) this.stage.setQuality(want);
     this.stage.reducedFlashes = s.reducedFlashes;
@@ -283,7 +285,7 @@ export class Game {
     await prologue(this);
     save.data.seen.prologue = true;
     save.commit();
-    await this.garageScene('intro');
+    await ui.wipe('pwani');
     await this.event('pwani-1', { straight: true });
     await this.story();
   }
@@ -353,8 +355,7 @@ export class Game {
         break;
       }
     await this.load(ev.world, ev.variant, { title: ev.name, line: ev.goal });
-    let tell = !rec.done && !!SCENES[id + ':before'],
-      again = false;
+    let again = false;
     const bird = id === 'kilele-2' ? await nest(this) : null;
     // who made this: once, on the way out of the last event, whatever became of the tries after the win
     const names = async () => {
@@ -367,8 +368,7 @@ export class Game {
     };
     try {
       for (;;) {
-        const r = await this.drive(eventConfig(ev, save, car), { scene: tell ? id + ':before' : null, track: ev.world, again });
-        tell = false;
+        const r = await this.drive(eventConfig(ev, save, car), { story: rec.done ? null : id, track: ev.world, again });
         again = true;
         if (r.type === 'quit') {
           this.clear();
@@ -403,8 +403,6 @@ export class Game {
           save.data.difficulty = a.gentle;
           save.commit();
         }
-        // before going on, or round again: the next try may be lost, and this belongs to the win
-        if (out.won && !save.data.seen[id + ':after'] && SCENES[id + ':after'] && !out.told) await this.talk(id + ':after', this.race);
         if (a.type === 'retry') {
           await this.load(ev.world, ev.variant, { title: ev.name, line: ev.goal });
           continue;
@@ -442,8 +440,8 @@ export class Game {
     save.commit();
     return { first, coins, feathers: e.feathers.map((h, i) => h && !had[i]), unlock: cars.filter(c => save.hasCar(c)) };
   }
-  /** Runs a race, with its opening scene and flyover the first time, and quick restarts after that. */
-  async drive(cfg, { scene = null, track, again = false } = {}) {
+  /** Runs a race, with a few words of the story and a flyover the first time, and quick restarts after that. */
+  async drive(cfg, { story = null, track, again = false } = {}) {
     let first = !again;
     for (;;) {
       if (this.world.v.stages) this.relight(); // the morning that came up in the last race goes back down
@@ -455,7 +453,7 @@ export class Game {
         race.waitShot();
         this.mode = race;
         ui.unwipe();
-        if (scene) await this.talk(scene, race);
+        if (story) await this.tell(story);
         await race.intro();
       } else {
         this.mode = race;
@@ -522,32 +520,13 @@ export class Game {
       return;
     }
   }
-  /** Dialogue over whatever is on screen. */
-  async talk(key, race) {
-    const sc = SCENES[key];
-    if (!sc) return;
-    race?.hush?.(true);
-    audio.music.duck?.(0.45, 0.5);
-    audio.duck?.(0.45, 0.5);
-    await ui.go('scene', { lines: sc.lines, place: sc.place, id: key });
-    audio.duck?.(0, 0.8);
+  /** The story so far, once, before the event it leads to. */
+  async tell(id) {
+    const key = 'story:' + id;
+    if (!STORY[id] || save.data.seen[key]) return;
+    await ui.go('story', { id });
     save.data.seen[key] = true;
     save.commit();
-    race?.hush?.(false);
-  }
-  async garageScene(key) {
-    await ui.wipe('garage');
-    this.clear();
-    if (this.world) this.world.group.visible = false;
-    const g = new Garage(this.app);
-    this.mode = g;
-    audio.music.play('garage', { fade: 1 });
-    ui.unwipe();
-    await this.talk(key);
-    await ui.wipe('pwani');
-    this.mode = null;
-    g.dispose();
-    this.relight();
   }
   async garage() {
     await ui.wipe('garage');
@@ -696,7 +675,6 @@ export class Game {
     if (P.get('all')) {
       for (const e of EVENTS) {
         save.data.events[e.id] = { done: true, best: 90, place: 1, feathers: [true, true, true] };
-        save.data.seen[e.id + ':after'] = true;
       }
       save.data.coins = 9999;
       save.data.seen.prologue = save.data.seen.credits = true;
@@ -712,7 +690,6 @@ export class Game {
     return (async () => {
       if (g === 'prologue') {
         await prologue(this, { fast: !!P.get('fast') });
-        await this.garageScene('intro');
         return loop();
       }
       if (g === 'garage') {

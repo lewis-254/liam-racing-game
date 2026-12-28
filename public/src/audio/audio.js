@@ -213,7 +213,6 @@ let mix = null,
   revved = null,
   playerAt = -9,
   rain = 0,
-  moods = null,
   started = false;
 
 /* ------------------------------------------------------------ playing things */
@@ -687,19 +686,7 @@ function listen() {
 }
 
 /* ------------------------------------------------------------ people */
-/** What the script says about how a line is spoken, for callers that only pass the text. */
-async function readMoods() {
-  if (moods) return;
-  moods = new Map();
-  try {
-    const s = await import('../story/script.js');
-    for (const l of [...Object.values(s.SCENES || {}).flatMap(x => x.lines || []), ...Object.values(s.RADIO || {}).flat()])
-      if (l?.text) moods.set(l.text, l.mood);
-  } catch {
-    /* neutral, then */
-  }
-}
-/** Dialogue scenes hold the world down with duck(): there people stand beside you. In a race they are on the radio. Kasi FM is always on air. */
+/** A film holds the world down with duck(). In a race, whoever calls the laps is on the radio. */
 const scene = () => !!mix?.ducks.has('asked');
 const driving = () => {
   const e = engines.ear;
@@ -707,7 +694,7 @@ const driving = () => {
 };
 class Line {
   constructor(who, text, { onChar, rate = 1, mood, radio } = NONE) {
-    this.p = plan(who, text, { rate, mood: mood || moods?.get(text) || 'neutral', radio: radio ?? (who === 'achieng' || (driving() && !scene())) });
+    this.p = plan(who, text, { rate, mood: mood || 'neutral', radio: radio ?? (driving() && !scene()) });
     this.duration = this.p.duration;
     this.n = text.length;
     this.i = 0;
@@ -881,7 +868,6 @@ function build() {
   volumes();
   engines.start(ctx, mix);
   listen();
-  readMoods();
   places = new Ambience({
     ctx,
     out: mix.place,

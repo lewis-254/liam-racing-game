@@ -75,8 +75,8 @@ export default function settings(C, { inRace = false } = {}, done) {
             beads(C, 'Everything', s.master, keep('master')),
             beads(C, 'Music', s.music, keep('music')),
             beads(C, 'Cars', s.sfx, keep('sfx', 'tick')),
-            beads(C, 'Voices', s.voice, keep('voice')),
-            picker(C, 'Radio words', yes, s.subtitles, keep('subtitles')),
+            beads(C, 'Lap calls', s.voice, keep('voice')),
+            picker(C, 'Comments', yes, s.subtitles, keep('subtitles')),
           ),
           group(
             'Picture',
@@ -131,6 +131,18 @@ export default function settings(C, { inRace = false } = {}, done) {
               ],
               s.autoGas !== false,
               keep('autoGas'),
+            ),
+            picker(
+              C,
+              'Steering',
+              [
+                [0.7, 'Calm'],
+                [1, 'Normal'],
+                [1.25, 'Quick'],
+                [1.5, 'Very quick'],
+              ],
+              s.steering,
+              keep('steering'),
             ),
             picker(
               C,

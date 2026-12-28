@@ -1,5 +1,5 @@
 // A reel: the race driven again from its tape, one tick at a time.
-// To the rules that live on top of a race (game/systems) it looks like a Race, but it has no display, no radio and nobody at the wheel,
+// To the rules that live on top of a race (game/systems) it looks like a Race, but it has no display, no comments and nobody at the wheel,
 // and until it is put on screen nobody can hear or see it. So two of them can run at once: one is watched while the other hurries ahead.
 import * as THREE from 'three';
 import { bus } from '../../core/bus.js';
@@ -67,7 +67,7 @@ export class Reel {
   mine(car) {
     return this.session.players.indexOf(car);
   }
-  radio() {
+  note() {
     return false;
   }
   freeze() {}

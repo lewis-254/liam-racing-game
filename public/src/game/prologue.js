@@ -44,10 +44,9 @@ export async function prologue(game, { fast = false } = {}) {
     from = track.sAt(world.def.prologue?.at ?? 3.2);
   me.put(from, 0, 0, 0);
   me.warmth = 1;
-  race.director.muted = false;
   for (const h of race.huds) {
     h.visible?.(false);
-    h.el?.classList.add('says');
+    h.el?.classList.add('opening');
   }
 
   // the old picture, in its old frame
@@ -273,20 +272,14 @@ export async function prologue(game, { fast = false } = {}) {
   game.mode = mode;
   await ui.unwipe();
   while (phase !== 'fly' && phase !== 'open') await nap(0.05);
-  // the reveal. Bibi speaks while the car still drives itself and the sea is on both sides: by the time the car is the player's, the fort is in the way.
-  // Her words are the only part of the display that is up before then (.hud.off.says in screens.css)
-  await nap(1.3);
-  race.director.fire('open');
-  await nap(2.9);
-  race.director.fire('sea');
-  await nap(0.6);
+  // the reveal: the car drives itself while the sea is on both sides, and by the time it is the player's the fort is in the way
+  await nap(4.8);
   document.body.style.background = '';
-  await nap(3.6);
+  await nap(1.8);
   me.auto = false;
   race.override = null;
   app.input.enabled = true;
   for (const h of race.huds) h.visible?.(true);
-  race.director.fire('yours');
   await nap(2.8);
   if (me.sunT <= 0) {
     full = true;
@@ -316,12 +309,10 @@ export async function prologue(game, { fast = false } = {}) {
     await nap(0.2);
     me.auto = false;
   }
-  // the name of the game, under the wings that it is named after. Nobody talks over it
+  // the name of the game, under the wings that it is named after
   await nap(0.9);
-  race.director.muted = true;
   ui.titleCard?.({ title: 'Turbo Dash: Sunbird', sub: 'A Liam Project', seconds: 3.4 });
   await nap(3.7);
-  race.director.muted = false;
   await nap(1);
   removeEventListener('resize', fit);
   removeEventListener('resize', box);

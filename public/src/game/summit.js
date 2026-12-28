@@ -1,7 +1,6 @@
 // The end of the climb. You have won. The road goes on, and there is a car off it with its lights on.
 // Nothing makes you stop. You can drive past for as long as you like. Only stopping moves the story.
 import * as THREE from 'three';
-import { SCENES } from '../story/script.js';
 import { eventById } from '../story/campaign.js';
 import { propMaterial } from '../world/kit.js';
 import { save } from '../core/save.js';
@@ -108,7 +107,7 @@ export async function summit(game, race, out, bird = null, won = () => {}, { bac
   race.extra.failed = false;
   race.cfg.kind = S.kind = 'free';
   race.hudGone = true;
-  // the race display has said its last word. This road needs one that still passes on the radio, and that has room for two thumbs
+  // the race display has said its last word. This road needs one that still brings up comments, and that has room for two thumbs
   for (const h of race.huds) h.destroy();
   race.huds = [(race.director.hud = ui.hud(0, { mode: 'free', touch: input.last === 'touch' }))];
   race.huds[0].visible(true);
@@ -119,7 +118,7 @@ export async function summit(game, race, out, bird = null, won = () => {}, { bac
   race.free();
   input.enabled = true;
   race.director.load('kilele-2:free');
-  race.director.fire(back ? 'back' : 'finish');
+  if (!back) race.director.fire('finish');
   audio.music.play('summit', { fade: 3, intensity: 0.2 });
 
   // ── Places. Everything is measured from the stranded car: metres along the road, metres toward its side, height ──
@@ -199,8 +198,6 @@ export async function summit(game, race, out, bird = null, won = () => {}, { bac
     shot = null,
     shotT = 0,
     act = null,
-    lens = 0,
-    lensTo = 0,
     bars = 0;
   const wait = secs => new Promise(done => timers.push({ left: secs, done }));
   const cut = next => {
@@ -213,16 +210,9 @@ export async function summit(game, race, out, bird = null, won = () => {}, { bac
   const roll = dt => {
     if (!shot) return;
     shotT += dt;
-    lens = damp(lens, lensTo, 3.4, dt);
-    film.shift = lens;
     film.frame(track, shot, shotT / shot.secs, me);
   };
-  /** the conversation covers the lower third, so the lens slides up to keep the picture above it */
-  const talk = async id => {
-    lensTo = 0.15;
-    await ui.go('scene', { lines: SCENES[id].lines, place: 'live', id });
-    lensTo = 0;
-  };
+  const tell = id => ui.go('story', { id, seconds: 4.2 });
   const park = (ds, d, v = 0) =>
     Object.assign(me, {
       s: track.wrap(s0 + ds),
@@ -331,10 +321,10 @@ export async function summit(game, race, out, bird = null, won = () => {}, { bac
   audio.duck?.(0.3, 1);
   if (kv) race.cfg.trick = null;
   park(8, 5.4);
-  // both cars stay in the picture for as long as the talking takes: yours on the left, the lost one on the right, above the speaker's portrait
+  // both cars are in the picture: yours on the left, the lost one on the right
   cut({ from: at(-13, 3, 1.9), to: at(-11, 4.2, 1.5), look: at(3, edge - 0.9, 0), lookTo: at(3, edge - 0.4, -0.1), fov: 40, secs: 14 });
   await wait(2);
-  await talk('kilele-2:stop');
+  await tell('kilele-2:stop');
 
   // ── 2. The rope that was always behind the seat ───────────────────────────
   const ropeGeo = new THREE.TubeGeometry(new THREE.LineCurve3(v3(), new THREE.Vector3(0, 0, 1)), 18, 0.042, 6);
@@ -403,7 +393,7 @@ export async function summit(game, race, out, bird = null, won = () => {}, { bac
   ropeGeo.dispose();
   cut({ from: at(7, -6.4, 1.1), to: at(8.6, -5.2, 1.2), look: at(12.6, 6, 0.75), fov: 34, secs: 12 });
   await wait(0.7);
-  await talk('kilele-2:pulled');
+  await tell('kilele-2:pulled');
 
   // ── 3. It never wanted speed. It wanted warmth ────────────────────────────
   mine.model.root.updateMatrixWorld(true);
@@ -463,7 +453,7 @@ export async function summit(game, race, out, bird = null, won = () => {}, { bac
       if (bird.hatchT < 0) {
         bird.group.position.y += bird.model.position.y;
         bird.model.position.y = 0;
-      } // hatched: stay up there, however long the talking takes
+      } // hatched: stay up there
     }
     gaze.lerp(pull.copy(heart).addScaledVector(UP, 1), 1 - Math.exp(-3 * dt)); // the lens follows, a little late
     fx?.lamp(heart.x, heart.y, heart.z, 1, 0.54, 0.068, 210 * smooth(0, 1.4, age));
@@ -473,7 +463,7 @@ export async function summit(game, race, out, bird = null, won = () => {}, { bac
   await wait(4.6);
   // she sees it from below, wings right across the sky
   cut({ from: at(8.6, -3.4, 0.8), to: at(9.2, -4.4, 0.9), look: gaze, fov: 58, secs: 12 });
-  await talk('kilele-2:hatch');
+  await tell('kilele-2:hatch');
   if (bird)
     wing(
       [
@@ -494,7 +484,7 @@ export async function summit(game, race, out, bird = null, won = () => {}, { bac
     wing(ring(-30, 8, 15, 9, 12, 5), 12, 'glide');
   }
   cut({ from: at(26, -0.6, 0.85), to: at(24.6, 0.8, 1), look: at(12, 6.4, 1.5), lookTo: at(12, 6.4, 1.7), fov: 42, secs: 16 });
-  await talk('kilele-2:after');
+  await tell('kilele-2:after');
   if (bird) {
     bird.group.position.copy(at(6, 14, 7));
     wing([at(6, 14, 7), at(20, 6, 8), at(44, 0, 12), at(80, 4, 24), at(130, 18, 48), at(190, 30, 86), at(260, 30, 130)], 20);
@@ -506,7 +496,6 @@ export async function summit(game, race, out, bird = null, won = () => {}, { bac
   await ui.wipe('nyota');
   game.mode = null;
   race.override = null;
-  film.shift = 0;
   if (bulb) Object.assign(bulb, usual);
   bird?.group.removeFromParent();
   fx?.weather(null, 0, 0);

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { Track } from '../public/src/track/track.js';
 import { CarSim } from '../public/src/car/physics.js';
 import { tuned } from '../public/src/car/specs.js';
-import { PARCELS, PARCEL_COUNT, PARCEL_FIRST, PARCEL_LAST, parcelsFound, parcelSpot, parcelsTotal } from '../public/src/story/parcels.js';
+import { PARCELS, PARCEL_COUNT, parcelsFound, parcelSpot, parcelsTotal } from '../public/src/story/parcels.js';
 import { world, WORLDS } from './support/drive.mjs';
 
 const DT = 1 / 120;
@@ -96,14 +96,13 @@ test('no two are close together, and none sits in a fire', async () => {
   }
 });
 
-test('each has a name, a sender, a hint and a story that fits on the radio', () => {
+test('each has a name, a sender, a hint and a plain sentence for the shelf', () => {
   for (const { id, i, p } of all) {
     for (const k of ['what', 'from', 'hint', 'say']) assert.ok(p[k]?.length > 3, `${id} ${i}: no ${k}`);
-    assert.ok(p.say.length <= 170, `${id} ${i}: ${p.say.length} letters`);
-    assert.ok(p.what.length <= 40 && p.hint.length <= 60, `${id} ${i}`);
+    assert.ok(p.say.length <= 100, `${id} ${i}: ${p.say.length} letters`);
+    assert.ok(p.what.length <= 40 && p.from.length <= 38 && p.hint.length <= 60, `${id} ${i}`);
     assert.ok(!/['"]/.test(p.what + p.from + p.hint + p.say), `${id} ${i}: a typewriter quote`);
   }
-  for (const line of [PARCEL_FIRST, PARCEL_LAST]) assert.ok(line.length <= 130 && !/['"]/.test(line));
   assert.equal(new Set(all.map(({ p }) => p.what)).size, 21);
 });
 

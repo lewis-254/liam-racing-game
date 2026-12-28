@@ -2,7 +2,6 @@
 // Pressing go while the counting is still running finishes the counting; pressing it again goes on.
 import { h, frag, time, gap, num, ord, plural, calm, nap } from '../dom.js';
 import { featherIcon, coin } from '../icons.js';
-import { SAYINGS } from '../../world/info.js';
 import { carSvg } from '../prints/cars.js';
 import { svg } from '../prints/pen.js';
 import { clothOf, emblemOf, inks } from '../kanga.js';
@@ -107,7 +106,6 @@ export default function results(
                   : k === 'climb'
                     ? 'Still warm'
                     : 'Well driven';
-  const say = !won && k !== 'trial' && k !== 'dash' && k !== 'versus' ? SAYINGS.retry : null;
   const rec = event ? C.save.event(event.id) : null,
     firstGo = !!rec && !won && !rec.done && (rec.losses || 0) <= 1; // a first try that was lost has nothing to be the best of: the tag would only sound hollow
   const topped = !!(best && event && out.time) && best >= out.time - 0.005 && !firstGo,
@@ -268,7 +266,6 @@ export default function results(
           ),
         ),
         stamps.length ? told : null,
-        say ? h('p.r-say', h('b.lil', say.sw), h('span.quiet', say.en)) : null,
         h('div.r-two', stamps.length ? h('ul.r-feathers', stamps) : h('div.r-told', told), watch, gifts.length > 1 ? h('div.r-gifts', gifts) : gifts),
         inside,
       ),

@@ -118,40 +118,29 @@ test('paints can be told apart without seeing them', async () => {
   assert.equal(new Set(names).size, names.length, names.join(', '));
 });
 
-const TALK = { id: 'pwani-1:before', lines: [0, 1, 2].map(i => ({ who: 'nuru', mood: 'warm', text: `This is line ${i}.` })) };
-test('a talk that was ended with a key or a click is over, without a word more', async () => {
-  for (const kind of ['keys', 'mouse']) {
-    const talk = await open('scene', TALK);
-    for (let i = 0; i < 12 && !talk.said; i++) {
-      if (kind === 'keys') await press('Enter');
-      else {
-        point(talk.el, 'pointerdown', kind);
-        await pass(60);
-        if (!talk.said) point(talk.el, 'pointerup', kind);
-      }
-      await pass(100);
-    }
-    assert.deepEqual(talk.said, { type: 'done' });
-    heard = [];
-    await pass(2500);
-    assert.deepEqual(heard, [], kind);
+test('the story waits for one press, of any kind, and says nothing aloud', async () => {
+  for (const kind of ['keys', 'mouse', 'touch']) {
+    if (kind !== 'keys') await using(kind);
+    const story = await open('story', { id: 'pwani-1' });
+    assert.match(story.el.textContent, /golden egg/);
+    assert.equal(story.said, null, kind);
+    if (kind === 'keys') await press('Enter');
+    else await tap(story.el);
+    await pass(60);
+    assert.deepEqual(story.said, { type: 'done' }, kind);
+    assert.deepEqual(spoken, [], kind);
   }
 });
 
-test('an impatient tap before the first word does not make Bibi say it twice', async () => {
-  const before = clock.timers;
-  const talk = await open('scene', TALK, 60);
-  await tap(talk.el);
-  await pass(1200);
-  assert.deepEqual(spoken, ['This is line 0.']);
-  ui.close();
-  await pass(1500);
-  assert.equal(clock.timers, before);
-  spoken = [];
-  await open('scene', TALK, 60);
-  ui.close();
-  await pass(1500);
-  assert.deepEqual(spoken, []);
+test('a caption in the film at the summit goes by itself, and leaves nothing running', async () => {
+  const before = clock.timers,
+    story = await open('story', { id: 'kilele-2:hatch', seconds: 4 });
+  assert.match(story.el.textContent, /warmth/);
+  await pass(2000);
+  assert.equal(story.said, null);
+  await pass(2000);
+  assert.deepEqual(story.said, { type: 'done' });
+  await pass(500);
   assert.equal(clock.timers, before);
 });
 
@@ -251,26 +240,18 @@ test('"Two players" is offered on a phone, two thumbs on one glass, but not wher
   assert.equal(await offered(), true, 'with a keyboard');
 });
 
-test('a key that is still held from the driving does not leaf through a talk', async () => {
-  for (const code of ['ArrowRight', 'KeyD', 'ArrowDown', 'KeyS']) {
-    spoken = [];
-    const talk = await open('scene', TALK, 20);
-    for (let i = 0; i < 60; i++) {
+test('a key that is still held from the driving does not close the story, nor does the press that opened it', async () => {
+  const story = await open('story', { id: 'nyika-1' }, 20);
+  await press('Enter');
+  assert.equal(story.said, null, 'too soon to have read anything');
+  for (const code of ['ArrowRight', 'ArrowDown', 'Enter'])
+    for (let i = 0; i < 20; i++) {
       key(code, 'keydown', { repeat: true });
       await pass(40);
-    } // steering, or braking as Bibi asked, when the talk began
-    assert.equal(talk.said, null, `${code}: the talk is over`);
-    assert.deepEqual(spoken, ['This is line 0.'], code);
-    key(code, 'keyup');
-    await pass(60);
-    key(code); // let go and pressed on purpose: now it counts
-    await pass(60);
-    key(code, 'keyup');
-    await pass(400);
-    assert.deepEqual(spoken, ['This is line 0.', 'This is line 1.'], code);
-    ui.close();
-    await pass(400);
-  }
+    }
+  assert.equal(story.said, null);
+  await press('Enter');
+  assert.deepEqual(story.said, { type: 'done' });
 });
 
 test('the summit won but nobody stopped above it: the menu and the map lead back up, and the Star Road waits', async () => {

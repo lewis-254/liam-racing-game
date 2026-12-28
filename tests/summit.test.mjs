@@ -43,7 +43,7 @@ beforeEach(async () => {
     unwipe() {},
     hud: () => ({ visible() {}, say: t => said.push(t) }),
     go: async (id, p) => {
-      screens.push(id === 'scene' ? p.id : id);
+      screens.push(id === 'story' ? p.id : id);
       return id === 'pause' ? { type: choice } : { type: 'done' };
     },
   });
@@ -211,8 +211,7 @@ test('who won and left comes back to the free road, not to the race, and stoppin
     const back = await play(ledge(game));
     assert.deepEqual(back, { stopped: true });
     assert.equal(made.length, 1);
-    assert.equal(said[0], 'back', 'nobody cheers for a race that was not driven');
-    assert.ok(!said.includes('finish'));
+    assert.ok(!said.includes('finish'), 'nobody cheers for a race that was not driven');
     assert.deepEqual(screens, ['kilele-2:stop', 'kilele-2:pulled', 'kilele-2:hatch', 'kilele-2:after', 'backdrop']);
     assert.deepEqual(save.event('kilele-2').feathers, [true, false, true]);
     assert.equal(save.data.coins, coins + 100);

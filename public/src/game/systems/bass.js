@@ -144,7 +144,6 @@ export default class Bass {
       p.warm(0.12);
       if (p.drifting) p.charge += 0.5;
       r.huds[0]?.say('Rode the bass', { kind: 'good' });
-      r.radio('bass');
       r.fxs[0].flash = Math.max(r.fxs[0].flash, 0.18);
     } else {
       const L = this.L;
@@ -157,7 +156,6 @@ export default class Bass {
       r.fxs[0].hit = 0.8;
       r.cams[0].hit(0.7);
       r.app.input?.rumble(0, 1, 0.4, 420);
-      r.radio('bass-miss');
       r.huds[0]?.say('Drift or boost through it', { kind: 'bad' });
     }
   }

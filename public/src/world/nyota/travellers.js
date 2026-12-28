@@ -98,7 +98,7 @@ export function alfajiri(ctx) {
       train.speed = clamp(v * 1.02 + late * 0.5, 12, 110);
       if (!told && s > track.sAt(12.2)) {
         told = true;
-        race?.radio?.('train');
+        race?.note?.('train');
       }
     } else train.speed += (44 - train.speed) * Math.min(1, dt);
     train.update(dt, time, cameras);

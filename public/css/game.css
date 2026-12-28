@@ -26,8 +26,7 @@
   .m-you,
   .bf-foes figcaption,
   .g-body .bars,
-  .g-part small,
-  .sc-skip {
+  .g-part small {
     font-size: max(1.02rem, 13px);
   }
 }

@@ -2084,18 +2084,18 @@ sheet('mbio', (c, w, h) => {
   at(c, 52, 54, 0.84, ART.car);
 });
 
-// ----- kangas: border (pindo), field (mji), saying (jina)
+// ----- kangas: border (pindo), field (mji), word (jina)
 const KANGAS = [
-  ['haraka', red, chalk, ink, 'tri', 'cashew', 'sun', 'HARAKA HARAKA HAINA BARAKA'],
-  ['bahari', teal, chalk, sea, 'wave', 'fish', 'dhow', 'PENYE NIA PANA NJIA'],
-  ['jua', yolk, red, ink, 'tri', 'dots', 'sun', 'MVUMILIVU HULA MBIVU'],
-  ['mango', '#1f8a5a', yolk, chalk, 'leaf', 'mango', 'mango', 'AKIBA HAIOZI'],
-  ['nyota', '#2b2a78', yolk, coral, 'dot', 'star', 'star', 'PENYE WENGI PANA MENGI'],
-  ['coral', coral, chalk, maroon, 'wave', 'dots', 'flower', 'HABA NA HABA HUJAZA KIBABA'],
-  ['kaniki', chalk, ink, red, 'tri', 'leaf', 'flower', 'DAWA YA MOTO NI MOTO'],
-  ['pink', pink, maroon, chalk, 'dot', 'cashew', 'flower', 'MAPENZI NI KIKOHOZI'],
-  ['machungwa', orange, ink, chalk, 'leaf', 'star', 'sun', 'HAKUNA MAREFU YASIYO NA NCHA'],
-  ['zambarau', jaca, chalk, yolk, 'tri', 'dots', 'star', 'MWENYE NGUVU MPISHE'],
+  ['haraka', red, chalk, ink, 'tri', 'cashew', 'sun', 'KARIBU'],
+  ['bahari', teal, chalk, sea, 'wave', 'fish', 'dhow', 'BAHARI'],
+  ['jua', yolk, red, ink, 'tri', 'dots', 'sun', 'JUA'],
+  ['mango', '#1f8a5a', yolk, chalk, 'leaf', 'mango', 'mango', 'MAEMBE'],
+  ['nyota', '#2b2a78', yolk, coral, 'dot', 'star', 'star', 'NYOTA'],
+  ['coral', coral, chalk, maroon, 'wave', 'dots', 'flower', 'PWANI'],
+  ['kaniki', chalk, ink, red, 'tri', 'leaf', 'flower', 'ASANTE'],
+  ['pink', pink, maroon, chalk, 'dot', 'cashew', 'flower', 'MAUA'],
+  ['machungwa', orange, ink, chalk, 'leaf', 'star', 'sun', 'MACHUNGWA'],
+  ['zambarau', jaca, chalk, yolk, 'tri', 'dots', 'star', 'ZAMBARAU'],
 ];
 export const KANGA_IDS = KANGAS.map(k => k[0]);
 export const KANGA_COLORS = Object.fromEntries(KANGAS.map(k => [k[0], [k[1], k[2], k[3]]]));
@@ -2312,7 +2312,7 @@ const GRAF = [
     ext: '#03132e',
     led: ['PWANI 24'],
     ledc: '#5fd0ff',
-    rear: 'POLE POLE NDIO MWENDO',
+    rear: 'TWENDE',
   },
   {
     id: 'moto',

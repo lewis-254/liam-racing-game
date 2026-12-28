@@ -216,86 +216,7 @@ export function clothFeel(ctx, w, h, px, creases = true) {
   }
 }
 
-/** Break a saying into n even lines. */
-const balance = (ctx, text, n) => {
-  const W = text.split(' ');
-  if (n < 2 || W.length < n) return [text];
-  let best = null,
-    score = 1e9;
-  const go = (i, left, acc) => {
-    if (left === 1) {
-      const L = [...acc, W.slice(i).join(' ')],
-        m = Math.max(...L.map(l => ctx.measureText(l).width));
-      if (m < score) {
-        score = m;
-        best = L;
-      }
-      return;
-    }
-    for (let j = i + 1; j <= W.length - left + 1; j++) go(j, left - 1, [...acc, W.slice(i, j).join(' ')]);
-  };
-  go(0, n, []);
-  return best;
-};
-/** The saying, printed in its box. Returns the height used; draws upward from y. */
-function drawJina(ctx, cx, bottom, maxW, maxH, id, jina, px) {
-  const K = inks(id),
-    dark = K.ink;
-  let best = null;
-  for (const n of [1, 2, 3]) {
-    ctx.font = '100px "Tac One"';
-    const L = balance(ctx, jina.sw, n),
-      w = Math.max(...L.map(l => ctx.measureText(l).width)) / 100,
-      rows = L.length * 0.98 + (jina.en ? 0.6 : 0) + 0.46,
-      s = Math.min((maxW - maxH * 0.2) / (w + 1.7), maxH / rows);
-    if (!best || s > best.s * 1.12) best = { s, L, w, rows };
-    if (L.length < n) break;
-  }
-  const { s, L, rows } = best,
-    tw = best.w * s;
-  let ew = 0,
-    es = s * 0.42;
-  if (jina.en) {
-    ctx.font = `600 ${es}px "Barlow Semi Condensed"`;
-    ew = ctx.measureText(jina.en).width;
-    const room = maxW - s * 1.6;
-    if (ew > room) {
-      es *= room / ew;
-      ew = room;
-    }
-  }
-  const W = Math.min(maxW, Math.max(tw, ew) + s * 2),
-    H = rows * s,
-    x = cx - W / 2,
-    y = bottom - H,
-    t = Math.max(px, s * 0.055);
-  ctx.fillStyle = dark;
-  ctx.fillRect(x - t * 3, y - t * 3, W + t * 6, H + t * 6);
-  ctx.fillStyle = K.paper;
-  ctx.fillRect(x, y, W, H);
-  ctx.fillStyle = dark;
-  const i = t * 2.2;
-  ctx.fillRect(x + i, y + i, W - 2 * i, t);
-  ctx.fillRect(x + i, y + H - i - t, W - 2 * i, t);
-  ctx.fillRect(x + i, y + i, t, H - 2 * i);
-  ctx.fillRect(x + W - i - t, y + i, t, H - 2 * i);
-  const o = new Print();
-  o.at(0, 0, 1, 0, () => o.ink(id === 'ziwa' || id === 'jiji' ? 'a' : 'b', korosho()));
-  const ok = s * 0.0088;
-  for (const q of [-1, 1]) paint(ctx, o, K, [ok * q, 0, 0, ok, cx + q * (W / 2 - s * 0.52), y + H / 2 + ok * 3], 0);
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'alphabetic';
-  ctx.fillStyle = dark;
-  ctx.font = `${s}px "Tac One"`;
-  L.forEach((l, j) => ctx.fillText(l, cx, y + s * (0.98 + j * 0.98)));
-  if (jina.en) {
-    ctx.font = `600 ${es}px "Barlow Semi Condensed"`;
-    ctx.fillText(jina.en, cx, y + s * (0.98 + (L.length - 1) * 0.98 + 0.6));
-  }
-  return H + t * 6;
-}
-
-/** A whole cloth. o: border (px), emblem, jina {sw,en} | false, fans, feel, px (device pixels per css pixel). */
+/** A whole cloth. o: border (px), emblem, fans, feel, px (device pixels per css pixel). */
 export function drawKanga(ctx, w, h, id, o = {}) {
   if (o.plain) {
     plain = o.plain;
@@ -312,7 +233,6 @@ export function drawKanga(ctx, w, h, id, o = {}) {
     fw = w - 2 * B,
     fh = h - 2 * B,
     wide = w > h;
-  const jina = o.jina === undefined ? WORLDS[id]?.proverb || { sw: 'Safari njema', en: 'Have a good journey' } : o.jina;
   drawField(ctx, B, B, fw, fh, id, k * 0.92);
   if (o.fans !== false) {
     const F = fan(id),
@@ -325,9 +245,8 @@ export function drawKanga(ctx, w, h, id, o = {}) {
     ].forEach(([x, y, sx, sy]) => paint(ctx, F, inks(id), [fr * sx, 0, 0, fr * sy, x, y], B * 0.012));
   }
   drawPindo(ctx, w, h, id, B);
-  let top = B + fh * 0.035,
+  const top = B + fh * 0.035,
     bottom = h - B - Math.max(fh * 0.055, o.lane || 0);
-  if (jina) bottom -= drawJina(ctx, w / 2, bottom, fw * (wide ? 0.74 : 0.93), fh * (wide ? 0.2 : 0.17), id, jina, px) + fh * 0.02;
   if (o.emblem !== false) {
     const R = Math.min(fw * 0.46, ((bottom - top) / 2) * (wide ? 0.97 : 0.94));
     paint(ctx, emblemOf(id), inks(id), [R / 100, 0, 0, R / 100, w / 2, (top + bottom) / 2], Math.max(0.8 * px, R * 0.0065));

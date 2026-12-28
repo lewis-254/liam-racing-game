@@ -69,6 +69,7 @@ export class CarSim {
     this.heave = this.pitch = this.roll = 0;
     this.wheelY = [0, 0, 0, 0];
     this.scrape = { side: 0, force: 0 };
+    this.held = 0; // where the wheel has been lately
     this.assist = o.assist ?? 0;
     this.power = 1;
     this.lapTimes = [];
@@ -87,6 +88,7 @@ export class CarSim {
       phi: 0,
       lap,
       steer: 0,
+      held: 0,
       throttle: 0,
       brake: 0,
       yawRate: 0,
@@ -231,7 +233,10 @@ export class CarSim {
       ease = this.helpSlow();
     }
     const same = Math.sign(st) === Math.sign(this.steer) || !this.steer;
-    this.steer = approach(this.steer, st, dt * (Math.abs(st) > Math.abs(this.steer) && same ? 5.2 : 8.5));
+    const keen = this.isPlayer && !this.auto ? I.keen || 1 : 0; // the sensitivity a person has chosen: how fast the wheel follows, and how hard the nose bites as it turns
+    this.steer = approach(this.steer, st, dt * (Math.abs(st) > Math.abs(this.steer) && same ? (keen ? 12 * keen : 5.2) : keen ? 20 * keen : 8.5));
+    this.held = damp(this.held, this.steer, 4, dt);
+    const bite = 1 + keen * (0.1 + 0.8 * Math.min(1.4, Math.abs(this.steer - this.held)));
     const v = this.v,
       av = Math.abs(v);
     // ── boost and Sunbird: one button
@@ -322,7 +327,7 @@ export class CarSim {
         if (!I.drift || av < 11) this.endDrift(I.drift ? false : true);
       } else {
         const loosen = 1 + (slide - 1) * 0.42,
-          yaw = this.steer * lim * loosen * (v < 0 ? -1 : 1);
+          yaw = this.steer * lim * bite * loosen * (v < 0 ? -1 : 1);
         dPsi = yaw;
         const sl = this.slip;
         let follow = sl * (10.5 / slide);

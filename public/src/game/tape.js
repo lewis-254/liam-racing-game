@@ -7,7 +7,7 @@
 // The session on both sides must be built from the same configuration (same seed, cars, rivals) in the same world.
 // The tape keeps a copy of it (tape.cfg), because the ending on the mountain changes the original afterwards.
 
-const KEYS = ['steer', 'gas', 'brake', 'drift', 'boost'],
+const KEYS = ['steer', 'gas', 'brake', 'drift', 'boost', 'keen'],
   WIDE = KEYS.length;
 
 export class Tape {
@@ -50,7 +50,7 @@ class Head {
     this.time = 0;
     this.dt = 0;
     this.marks = [];
-    this.inputs = Array.from({ length: tape.players }, () => ({ steer: 0, gas: 0, brake: 0, drift: false, boost: false }));
+    this.inputs = Array.from({ length: tape.players }, () => ({ steer: 0, gas: 0, brake: 0, drift: false, boost: false, keen: 0 }));
     this.m = 0;
   }
   get done() {
@@ -70,6 +70,7 @@ class Head {
       o.brake = pressed[at + 2];
       o.drift = !!pressed[at + 3];
       o.boost = !!pressed[at + 4];
+      o.keen = pressed[at + 5];
     });
     this.marks.length = 0;
     while (this.m < marks.length && marks[this.m].at <= i) this.marks.push(marks[this.m++].what);

@@ -75,7 +75,6 @@ export default class Geysers {
     const r = this.race;
     r.huds[r.mine(c)]?.say(this.steam ? 'Steam lift' : 'Geyser ride', { kind: 'good' });
     r.app.input?.rumble(r.mine(c), 0.9, 0.5, 260);
-    if (c === S.player) r.radio('geyser-ride');
   }
   where(v) {
     return this.track.toWorld(v.s, v.d, 0, P.clone());
@@ -90,7 +89,6 @@ export default class Geysers {
           far = p.pos.distanceTo(at);
         fx?.burst('geyser', at, { size: this.steam ? 0.85 : 1.15, color: this.steam ? '#ffe2bd' : undefined });
         if (far < 160) audio?.play('geyser', { gain: sat(1.2 - far / 150) });
-        if (far < 60) this.race.radio('geyser');
       }
       if (v.state === 'rest') this.marks.set(v.i, v.s, v.d, v.r, 0, 0.3, this.color, 1);
       else this.marks.set(v.i, v.s, v.d, v.r, v.f, v.state === 'blow' ? 0.6 : 1, this.color, 1);

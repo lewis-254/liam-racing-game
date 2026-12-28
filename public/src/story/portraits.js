@@ -610,7 +610,7 @@ function mouth(a, r, m, c) {
       ? { ...s, open: s.open + 9, up: s.up + 1, teeth: 0.5, tongue: 0.9 }
       : { ...s, open: s.open * 0.55 };
   if (!a.live) return lips(a, m, c, said);
-  // a live mouth has a second drawing for talk() to swap in
+  // a live mouth has a second drawing
   a.raw('<g data-lips="0">');
   lips(a, m, c, s);
   a.raw('</g><g data-lips="1" display="none">');
@@ -3696,7 +3696,7 @@ const FACE_AT = {
  * An inline SVG string on a 400 x 400 field.
  * size: width and height in px; leave it out and size the svg with CSS. bg: false gives a cut-out figure on nothing.
  * zoom: crop in on the face (1 is the whole bust). Left alone it is 1, or a little more when size says the picture is tiny.
- * live: true makes it blink and move a little by itself, and lets talk() open the mouth. 'blink' leaves out the small movements, which repaint
+ * live: true makes it blink and move a little by itself. 'blink' leaves out the small movements, which repaint
  * every frame: use it over a race. Leave it off for reduced motion.
  * speaking: true draws a still picture in the middle of a word. Two stills taking turns are the cheapest way to talk.
  */
@@ -3720,8 +3720,4 @@ export function portrait(id, mood = 'neutral', { size, bg = true, zoom, live = f
     at = v => F(max(400 - 400 * z, min(0, 200 - v * z))),
     body = z > 1 ? `<g transform="translate(${at(x)} ${at(y + 6)}) scale(${z})">${a.s}</g>` : a.s;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"${size ? ` width="${size}" height="${size}"` : ''} role="img" aria-label="${who.name}${m === 'neutral' ? '' : ', ' + m}" data-portrait="${key}" data-mood="${m}"><defs>${a.defs}</defs>${body}</svg>`;
-}
-/** Open or close the mouth of a live portrait. el: the svg or anything around it. Call it with the syllables of the voice. */
-export function talk(el, open) {
-  for (const g of el.querySelectorAll('[data-lips]')) g.setAttribute('display', (g.dataset.lips === '1') === !!open ? 'inline' : 'none');
 }

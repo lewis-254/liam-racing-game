@@ -5,7 +5,7 @@ import { bus } from '../public/src/core/bus.js';
 import { judge } from '../public/src/game/goals.js';
 import { autopilot, listen, onlyGas, race, rivals, run, world } from './support/drive.mjs';
 
-const fakeRace = (session, cfg = {}) => ({ session, track: session.track, cfg: { every: 10, ...cfg }, radio() {}, huds: [], app: {} });
+const fakeRace = (session, cfg = {}) => ({ session, track: session.track, cfg: { every: 10, ...cfg }, note() {}, huds: [], app: {} });
 
 test('eight cars race two laps and are placed in the order they cross the line', async () => {
   const s = race(await world('pwani'), { rivals: rivals(7) });

@@ -198,7 +198,7 @@ export class Touch {
     if (!this.on) return;
     this.tall = innerHeight > innerWidth;
     this.em = Math.min(19, parseFloat(getComputedStyle(document.documentElement).fontSize));
-    this.range = Math.min(76, Math.max(50, this.em * 4.2)); // about 9 mm to each side: shorter ones were measured to wander further off the line
+    this.range = Math.min(56, Math.max(38, this.em * 3)) / (this.C.save?.data.settings.steering || 1); // about 6 mm to each side for the whole wheel, less for whoever wants it sharper
     const c = e => {
       const r = e.getBoundingClientRect();
       return [r.left + r.width / 2, r.top + r.height / 2, r.width / 2];
@@ -312,7 +312,7 @@ export class Touch {
   set(d) {
     const v = clamp1(d / this.range),
       a = Math.abs(v);
-    this.steer = a < 0.05 ? 0 : Math.sign(v) * Math.pow((a - 0.05) / 0.95, 1.18);
+    this.steer = a < 0.04 ? 0 : (Math.sign(v) * (a - 0.04)) / 0.96;
     this.knob.style.transform = `translate3d(${d}px,0,0) rotate(${v * 100}deg)`;
   }
   press(buzz) {

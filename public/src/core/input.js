@@ -34,6 +34,7 @@ export class Input {
     this.autoGas = true;
     this.tilt = false;
     this.tiltSteer = 0;
+    this.keen = 1; // steering sensitivity, from the settings
     this.last = 'keyboard';
     this.enabled = false;
     this.steer = [0, 0];
@@ -65,7 +66,7 @@ export class Input {
       if (!this.tilt || e.gamma === null) return;
       const land = innerWidth > innerHeight,
         a = land ? (screen.orientation?.angle === 270 || window.orientation === -90 ? -e.beta : e.beta) : e.gamma;
-      this.tiltSteer = clamp((Math.abs(a) < 2.5 ? 0 : a) / 24, -1, 1);
+      this.tiltSteer = clamp((Math.abs(a) < 1.5 ? 0 : a - Math.sign(a) * 1.5) / (17 / this.keen), -1, 1);
       this.touch?.lean();
     });
     addEventListener(
@@ -141,7 +142,7 @@ export class Input {
         v = k => p.buttons[k]?.value || 0;
       const x = dz(p.axes[0]) + (b(15) ? 1 : 0) - (b(14) ? 1 : 0);
       if (Math.abs(x) > 0.02) {
-        st = clamp(Math.sign(x) * Math.pow(Math.abs(x), 1.35), -1, 1);
+        st = clamp(Math.sign(x) * Math.pow(Math.abs(x), 1.35 / this.keen), -1, 1);
         this.last = 'pad';
       }
       gas = Math.max(gas, v(7));
@@ -169,6 +170,7 @@ export class Input {
     } // no gas under a thumb: at the lights a tap on the egg revs for a moment, so a perfect start can be had on glass too, and whoever holds it from the first light loses nothing
     if (this.autoGas && !brake) gas = Math.max(gas, foot);
     o.steer = st;
+    o.keen = this.keen;
     o.gas = brake > 0.3 && !gas ? 0 : gas;
     o.brake = brake;
     o.drift = !!drift;

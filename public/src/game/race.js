@@ -1,4 +1,4 @@
-// One race on screen, from the first flyover to the flag. Owns the session, the cars you see, cameras, display and radio.
+// One race on screen, from the first flyover to the flag. Owns the session, the cars you see, cameras, display and comments.
 import * as THREE from 'three';
 import { bus } from '../core/bus.js';
 import { G } from '../render/shared.js';
@@ -124,6 +124,7 @@ export class Race {
       audio,
       subtitles: this.settings.subtitles !== false,
       where: at => this.track.sAt(at) / this.track.length,
+      places: !this.split,
     });
     this.rec = new Recorder(this.track);
     this.tape = new Tape(S.players.length, cfg);
@@ -241,14 +242,12 @@ export class Race {
     this.on('race:go', () => {
       this.lit = 0;
       this.litAt = this.time;
-      D.fire('go');
     });
     this.on('race:start-grade', e => {
       const i = this.mine(e.car);
       if (i < 0) return;
       const t = { perfect: 'Perfect start', good: 'Good start', spin: 'Wheelspin' }[e.grade];
       if (t) say(i, t, e.grade === 'spin' ? 'bad' : 'good');
-      if (e.grade === 'perfect') D.chatter('perfect', 0.8, 0);
     });
     this.on('car:wall', e => {
       const i = this.mine(e.car);
@@ -258,9 +257,6 @@ export class Race {
       this.fxs[i].hit = Math.max(this.fxs[i].hit, k);
       rum(i, 0.3 + k * 0.6, 0.4, 120 + k * 120);
       if (k > 0.55) this.freeze(0.05);
-      if (e.force > 4 && !this.split) {
-        if (!D.count('wall')) D.chatter('wall', 0.4);
-      }
     });
     this.on('car:bump', e => {
       for (const c of [e.a, e.b]) {
@@ -282,9 +278,6 @@ export class Race {
       }
       if (e.air > 1 && e.clean) say(i, `${e.air.toFixed(1)} s in the air`, 'good');
     });
-    this.on('car:jump', e => {
-      if (e.car === S.player) this.jumpAt = this.time;
-    });
     this.on('car:trick', e => {
       const i = this.mine(e.car);
       if (i >= 0) say(i, e.kind === 'roll' ? 'Barrel roll' : 'Full turn', 'good');
@@ -294,7 +287,6 @@ export class Race {
       if (i < 0) return;
       say(i, 'Close one', 'near');
       rum(i, 0.1, 0.5, 60);
-      if (i === 0) D.count('nearmiss');
     });
     this.on('car:sunbird', e => {
       const i = this.mine(e.car);
@@ -304,7 +296,6 @@ export class Race {
       this.freeze(0.09);
       rum(i, 1, 1, 400);
       if (this.cfg.id !== 'prologue') say(i, 'Sunbird', 'gold');
-      D.fire('sunbird') || D.chatter('sunbird', 0.7, 8);
     });
     this.on('car:boost', e => {
       const i = this.mine(e.car);
@@ -315,10 +306,7 @@ export class Race {
     });
     this.on('car:kick', e => {
       const i = this.mine(e.car);
-      if (i >= 0) {
-        this.cams[i].hit(0.05 * e.tier);
-        if (e.tier === 3) D.chatter('flame', 0.25, 24);
-      }
+      if (i >= 0) this.cams[i].hit(0.05 * e.tier);
     });
     this.on('car:pickup', e => {
       const i = this.mine(e.car);
@@ -329,14 +317,12 @@ export class Race {
     });
     this.on('car:reset', e => {
       const i = this.mine(e.car);
-      if (i < 0) return;
-      this.cams[i].first = true;
-      if (i === 0) D.chatter('fall', 0.8, 6);
+      if (i >= 0) this.cams[i].first = true;
     });
     this.on('race:final-lap', () => {
       if (S.kind === 'trial') return;
       say(0, 'Final lap', 'big');
-      D.fire('final');
+      D.call('Final lap');
     });
     this.on('race:away', e => {
       if (e.car === S.player) this.rec?.start();
@@ -345,22 +331,19 @@ export class Race {
       const i = this.mine(e.car);
       if (i > 0 && e.lap === S.laps - 1) say(i, 'Final lap', 'big');
       if (i !== 0) return;
-      D.fire('lap:' + e.lap);
+      if (S.kind !== 'trial' && !this.split && S.laps < 99 && e.lap > 0 && e.lap < S.laps - 1) D.call(`Lap ${e.lap + 1}`, 'flag');
       const best = this.lapDone(e.time, e.car);
       if (S.kind === 'trial') say(0, this.fmt(e.time), best ? 'gold' : 'good');
     });
     this.on('race:place', e => {
-      if (e.car !== S.player) return;
+      if (e.car !== S.player || S.time < 6) return; // off the line everybody changes places
       if (e.to === 1) D.fire('lead');
       else if (e.from === 1) D.fire('lost-lead');
-      if (e.to === S.order.length && S.order.length > 2) D.fire('last') || D.chatter('last', 0.4, 22);
+      if (e.to === S.order.length && S.order.length > 2) D.fire('last');
     });
     this.on('input:horn', e => this.horn(S.players[e.player]));
     this.on('race:out', e => {
-      if (!e.car.isPlayer) {
-        D.fire('out');
-        say(0, `${e.car.name} is out`, 'note');
-      }
+      if (!e.car.isPlayer) say(0, `${e.car.name} is out`, 'note');
     });
     this.on('race:finish', e => {
       if (e.car === S.player || (this.split && this.mine(e.car) >= 0)) this.crossed(e.car);
@@ -380,7 +363,8 @@ export class Race {
       }
     });
   }
-  radio(on) {
+  /** Something a comment may be made on: see story/script.js */
+  note(on) {
     return this.director.fire(on);
   }
   fmt(t) {
@@ -481,9 +465,6 @@ export class Race {
     this.shot.cam.aspect = innerWidth / innerHeight;
     this.app.stage.views = [this.views[0]];
   }
-  hush(on) {
-    this.director.muted = on;
-  }
   /** The results are coming. Two players had a picture each: from here on there is one, of whoever of the two was ahead. */
   hideHud() {
     this.hudGone = true;
@@ -541,7 +522,6 @@ export class Race {
     }
     if (this.cfg.kind === 'stroll') {
       this.free();
-      this.director.fire('go');
     } else {
       this.director.fire('grid');
       this.tape.mark('start');
@@ -563,7 +543,6 @@ export class Race {
   crossed(car) {
     const i = this.mine(car);
     if (i === 0) {
-      this.director.fire('finish');
       if (!this.extra.failed) this.app.audio?.music.stinger?.(car.place <= (this.cfg.event?.need?.place || 1) ? 'win' : 'lose');
     }
     W.copy(car.pos).addScaledVector(car.up, 1.5);
@@ -685,7 +664,7 @@ export class Race {
     this.world.update(dt, { cameras: this.seen, cars: S.cars, player: p0, session: S, race: this });
     fx?.update(dt, cams);
     this.sound(dt, real);
-    this.radioTick(real);
+    this.remark(real);
     this.display(real);
     if (this.rec && S.running && p0.lap >= 0) this.rec.tick(p0, S.time - (p0.lapStart || 0));
     if (this.phase === 'after') {
@@ -878,23 +857,11 @@ export class Race {
       sunbird: p.sunT > 0,
     });
   }
-  radioTick(dt) {
+  remark(dt) {
     const S = this.session,
       p = S.player,
       D = this.director;
     D.update(dt, Math.max(0, p.lap) + 1, p.lap < 0 ? 0 : p.s / this.track.length);
-    if (this.phase !== 'race') return;
-    if (this.jumpAt && p.airTime > 0.75 && !p.falling) {
-      this.jumpAt = 0;
-      D.fire('jump');
-    }
-    const champ = S.cars.find(c => c.persona?.champion);
-    if (champ && S.time > 5) {
-      const ahead = p.progress > champ.progress + 4 ? 1 : p.progress < champ.progress - 4 ? -1 : 0;
-      if (ahead && this.wasAhead && ahead !== this.wasAhead) D.fire(ahead > 0 ? 'pass' : 'passed');
-      if (ahead) this.wasAhead = ahead;
-      else if (!this.wasAhead) this.wasAhead = -1;
-    }
   }
   display(dt) {
     const S = this.session;

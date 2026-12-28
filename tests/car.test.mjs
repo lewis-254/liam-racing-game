@@ -232,3 +232,17 @@ test('no car is the best at everything, and none is the worst at everything', ()
     assert.ok(worst <= 3 && worst < keys.length - best, `${id} is the worst at ${worst} of ${keys.length} things and the best at ${best}`);
   }
 });
+
+test('the car answers the wheel at once, and quicker or calmer as the player has chosen', () => {
+  const metre = keen => {
+    const c = car('farasi', { s: 200, v: 45 });
+    Object.assign(c.input, { gas: 1, steer: 1, keen });
+    let t = 0;
+    for (; Math.abs(c.d) < 1 && t < 2; t += DT) c.step(DT);
+    return t;
+  };
+  const [calm, normal, quick] = [0.7, 1, 1.5].map(metre);
+  assert.ok(normal < 0.33, `a metre to the side took ${normal.toFixed(2)} s`);
+  assert.ok(quick < normal && normal < calm, `${quick} ${normal} ${calm}`);
+  assert.equal(metre(undefined), normal, 'nothing chosen is the normal setting');
+});

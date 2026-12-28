@@ -27,11 +27,13 @@ The first Turbo Dash was four flat lanes, two buttons and one red car. This one 
 
 ## 2. Story (spoilers, for builders only)
 
-**Theme.** The Swahili proverb *Haraka haraka haina baraka*: "Hurry, hurry has no blessing." It is the first driving tip in the game and it is also the ending.
+**Theme.** Speed wins the races, but it is stopping for somebody that hatches the egg.
+
+**How it is told.** In a few plain sentences on the screen before an event, once (`STORY` in `story/script.js`), and four short captions at the summit. No conversations, no portraits that talk, no proverbs: we had all three, and they were in the way.
 
 **The egg.** Once in a hundred years the Sunbird lays one golden egg. It hatches only at the summit, and only if it is still warm. Everyone believes it wants speed. The driver who carries it takes it up the Rift Rally: win your way through each region, and each region's champion gives you one golden feather to keep the egg warm.
 
-**Prologue.** The player plays the original 2D game, in its red frame, for a few seconds. The golden egg comes down the road as it always did. They catch it. It cracks the picture open: the flat road tips away, the car becomes real, and they are doing 240 along the coast at sunrise. Bibi Nuru on the radio: "Ah. You caught it."
+**Prologue.** The player plays the original 2D game, in its red frame, for a few seconds. The golden egg comes down the road as it always did. They catch it. It cracks the picture open: the flat road tips away, the car becomes real, and they are doing 240 along the coast at sunrise.
 
 **The climb.** Six regions, six champions, six feathers.
 
@@ -41,22 +43,20 @@ The first Turbo Dash was four flat lanes, two buttons and one red car. This one 
 
 **The summit.** You race Kivuli up the mountain as the sun comes up. Kivuli drives your own best line, because it learned it from you. You win. Then, past the finish, on the free road, there is a car off the edge with its hazard lights blinking in the snow. The game says nothing. You can drive past it. The only thing that moves the story on is the brake. When you stop, the egg hatches. It never wanted speed. It wanted warmth.
 
-**The Star Road.** The Sunbird lays a road of light through the sky for whoever stopped. Everyone is invited. Kivuli is waiting on the grid with gold lights where the red ones were. Zawadi: "It learned everything from you." Bibi: "Yes. Even that." The last race is for joy.
-
-**A detail worth keeping.** Everyone calls Bibi Nuru "grandmother", each in their own language: *Bibi* (Swahili, the coast), *Susu* (Kamba), *Shosh* (Nairobi), *Koko* (Maa), *Kogo* (Kalenjin). Nobody explains it until late.
+**The Star Road.** The Sunbird lays a road of light through the sky for whoever stopped. Everyone is invited. Kivuli is waiting on the grid with gold lights where the red ones were. The last race is for joy.
 
 ## 3. Cast
 
-| id | Who | Drives | Voice |
+| id | Who | Drives | Manner |
 |---|---|---|---|
-| `nuru` | **Bibi Nuru** (she). Seventies, champion long ago, mechanic, your voice on the radio. Headscarf (kanga), welding goggles pushed up, one gold tooth | nothing now | Dry, warm, unhurried. Proverbs with grease on them |
+| `nuru` | **Bibi Nuru** (she). Seventies, champion long ago, mechanic. Calls the laps. Headscarf (kanga), welding goggles pushed up, one gold tooth | nothing now | Dry, warm, unhurried |
 | `zawadi` | **Zawadi** (she). Nineteen, coast champion, fast talker, becomes your friend | Swala | Cocky, quick, funny |
-| `baraka` | **Baraka** (he). Huge, gentle, hauls water across Nyika for people and elephants | Tembo | Slow, kind, terrible puns. "Haraka haina Baraka? I *am* Baraka." |
+| `baraka` | **Baraka** (he). Huge, gentle, hauls water across Nyika for people and elephants | Tembo | Slow, kind |
 | `achieng` | **Achieng** (she). Matatu queen of Jiji, DJ on Kasi FM, the rally's commentator | Nganya | Showtime. Big sentences |
 | `naserian` | **Naserian** (she). Geyser scientist at Ziwa, notices everything | Heroe | Precise, quiet, a little strange |
 | `radi` | **Radi** (he). Stunt driver of the Moto gorge. Used to test for Eclipse; Kivuli learned to be reckless from him | Duma | Loud, then suddenly honest |
 | `sable` | **Director Sable** (he). Runs Eclipse. Silver hair, black coat, limp | nothing now | Polite. Never raises his voice |
-| `kivuli` | **Kivuli**. No driver. Speaks once, at the very end | Kivuli | One line |
+| `kivuli` | **Kivuli**. No driver | Kivuli | Silent |
 | `you` | The player. Name typed at the start, "Liam" if left blank | anything | Never speaks. Never gendered. Always "you" |
 
 Grid fillers, real Kenyan names from many communities: Otieno, Wanjiku, Halima, Mutua, Akinyi, Kibet, Fatuma, Njeri, Omondi, Leshan, Chebet, Juma.
@@ -128,9 +128,9 @@ Named for animals. Original designs: no real badges, names or copied shapes.
 
 ## 8. How the interface looks
 
-**A kanga.** The kanga is the printed cotton cloth of the East African coast. It has three parts: the *pindo* (a bold border on all four sides), the *mji* (the field, with a central motif) and the *jina* (one printed saying). Two to four flat colours. That is our interface system:
+**A kanga.** The kanga is the printed cotton cloth of the East African coast. It has three parts: the *pindo* (a bold border on all four sides), the *mji* (the field, with a central motif) and the *jina* (one printed saying), which we leave out. Two to four flat colours. That is our interface system:
 
-- Loading screens, chapter cards and results are full-screen kangas, one per world, drawn in code: border, repeated field motif, central emblem, and the proverb printed on it with its translation beneath.
+- Loading screens, chapter cards and results are full-screen kangas, one per world, drawn in code: border, repeated field motif, central emblem.
 - Panels are flat, opaque, saturated cloth colours. No glass, no glow, no gradients, no rounded-card grids.
 - Screen changes are cloth: a printed edge sweeps across.
 
@@ -138,9 +138,9 @@ Named for animals. Original designs: no real badges, names or copied shapes.
 
 **Base colours.** Kaniki `#17153B` (the indigo-dyed cloth, our dark), chalk `#FFFDF6`, yolk `#FFB21A`, Farasi red `#E0221B`, plus each world's palette.
 
-**The race display** is quiet. Position is a rally plate. The boost meter is the egg itself, filling with gold from the bottom, cracking light when full. The campaign map is the elevation profile of the climb, ocean to summit, with the road drawn up it.
+**The race display** is quiet. Position is a rally plate. The boost meter is the egg itself, filling with gold from the bottom, cracking light when full. What is worth saying during a race is one short line with an icon, small, at the top (`COMMENTS`): never a card, never a voice. The campaign map is the elevation profile of the climb, ocean to summit, with the road drawn up it.
 
-**Writing on screen:** plain verbs, sentence case, no exclamation marks except from Achieng, no emoji. Swahili first where it is a name, English beneath where it is needed.
+**Writing on screen:** plain verbs, sentence case, no exclamation marks, no emoji. Swahili first where it is a name, English beneath where it is needed.
 
 ## 9. How it sounds
 
@@ -150,4 +150,4 @@ Everything is synthesised live; there are no audio files.
 - **Each world has its own rhythm:** Pwani a rolling 6/8 coast groove; Nyika big drums and kalimba; Jiji heavy club bass; Ziwa liquid breakbeats under soft pads; Moto distorted low end and hard toms; Kilele almost nothing, building with the sunrise; Nyota all of them together.
 - **Music plays the race.** Layers come in with speed, position, boost and the last lap.
 - **Engines have voices.** Each car sounds like its animal: Farasi sings, Tembo rumbles, Duma screams, Kivuli hums.
-- **Radio voices** are short pitched babble through a radio filter, one voice per character, in time with the text.
+- **One voice**, and only for the laps: "Lap 2", "Final lap", through a radio filter.

@@ -19,7 +19,6 @@ const EARLY = [6.5, 11]; // seconds before the car arrives at which most birds l
 // Metres up to which a bird is drawn at each level of detail.
 const SHARP = { high: [9, 19, 46, 300], medium: [6, 13, 32, 250], low: [5, 11, 28, 220] };
 const SEEN = 420; // metres from which a company is drawn at all
-const SPOKEN = 300; // metres ahead at which Naserian speaks of them
 const BOLD = 0.16; // share of birds that wait until the car is almost upon them
 
 export async function shallows(ctx) {
@@ -64,7 +63,6 @@ export async function shallows(ctx) {
 
   ctx.world.props.flocks = flocks;
 
-  let look = 0;
   ctx.update((dt, time, { cameras, player, race }) => {
     if (!player) return;
     waves.forEach((wave, i) => {
@@ -77,9 +75,6 @@ export async function shallows(ctx) {
       return;
     }
     for (const wave of waves) wave.come(player, time);
-    if (time < look) return;
-    look = time + 0.3;
-    if (waves.some(wave => wave.seen(player) && wave.aloft(time) > 200)) race.radio?.('birds');
   });
 
   lanternArch(ctx, 2.72);
@@ -156,20 +151,6 @@ class Wave {
     this.spread = time + 34;
     for (let i = 0; i < flock.count; i++)
       if (this.rested(i, time) && flock.hash(i * 5.13) < share) flock.raise(i, time - 14 + flock.hash(i * 7.31 + 3.7) * 44);
-  }
-
-  /** Is this company straight ahead, near enough to say something about it? */
-  seen(player) {
-    const ahead = this.track.gap(player.s, this.middle);
-    return ahead > 0 && ahead < SPOKEN;
-  }
-
-  /** How many are in the air. */
-  aloft(time) {
-    const { lift, end, count } = this.flock;
-    let n = 0;
-    for (let i = 0; i < count; i++) if (time > lift[i] && time < end[i]) n++;
-    return n;
   }
 
   rested(i, time) {

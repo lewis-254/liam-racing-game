@@ -60,7 +60,7 @@ export function railway(ctx, terrain) {
       train.speed += (Math.min(TOP, Math.max(12, pace + (target - train.s) * 1.2)) - train.speed) * (1 - Math.exp(-5 * dt));
       if (!race.told && s > level) {
         race.told = true;
-        event?.radio?.('train');
+        event?.note?.('train');
       }
       race.on = true;
     } else {

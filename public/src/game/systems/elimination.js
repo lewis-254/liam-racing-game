@@ -20,7 +20,7 @@ export class Elimination {
     bus.emit('race:out', { car: last, left: alive.length - 1 });
     if (last.isPlayer) S.end({ failed: true });
     else if (alive.length - 1 === 1) S.finish(S.player);
-    else if (alive.length - 1 === 2 && S.order.some(c => c.driver === 'naserian')) this.race.radio('two-left'); // it is her line
+    else if (alive.length - 1 === 2) this.race.note('two-left');
   }
   hud(state, race) {
     const S = race.session,

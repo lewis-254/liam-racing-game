@@ -1,4 +1,4 @@
-// The rally, sea to summit to sky. Thirteen events. Scenes and radio lines live in script.js under the same ids.
+// The rally, sea to summit to sky. Thirteen events. The story texts and the comments live in script.js under the same ids.
 // skill: how well the others drive (1 is flat out). tune: parts in a champion's car. fierce: the least skill on the fierce setting (else .93).
 // The first champion on the list is the rival, who stays close to you all race (Driver.company) and only drives for themselves near the flag. How good they are there, as a share of full pace:
 // edge: added on each setting, gives: taken off after every loss, on top of what everybody gives.

@@ -20,10 +20,10 @@ export const ROAD = {
       [25, 3.2, { waves: [1.3, L], palms: 1.2 }], // the beach road
       [3.2, 7.6, { waves: 3.2, palms: 0.1 }, { gull: 2.5 }], // the causeway: sea on both sides
       [7.6, 9.6, { waves: 0.3, palms: 0.1, walla: 0.8 }, { gull: 0.3, pennant: 4 }, 0.3], // through the fort
-      [9.6, 14.8, { waves: 0.1, palms: 0.15, walla: 1.2 }, { seller: 6, bike: 6, gull: 0.2 }, 0.15], // the old town, houses close on both sides
+      [9.6, 14.8, { waves: 0.1, palms: 0.15, walla: 1.2 }, { bike: 6, gull: 0.2 }, 0.15], // the old town, houses close on both sides
       [15, 18.4, { waves: 0.6, palms: 1.6 }, { gull: 0.5 }], // up the hill, over the bay
       [18.4, 19.9, { waves: 2.6, palms: 0.2 }, { gull: 2 }], // the harbour
-      [19.9, 25, { waves: [0.6, L], palms: 1.7, walla: 0.5 }, { seller: 3 }], // home under the palms
+      [19.9, 25, { waves: [0.6, L], palms: 1.7, walla: 0.5 }, {}], // home under the palms
     ],
     marks: [
       { at: 7.65, play: 'under' },
@@ -52,12 +52,12 @@ export const ROAD = {
   },
   jiji: {
     stretches: [
-      [21, 7, { city: 1.3, gutter: 0.2 }, { tout: 0 }], // the expressway, over the roofs
-      [7, 9.2, { city: 1, gutter: 0.8 }, { tout: 0.5 }, 0.08], // down between the piers
-      [9.2, 11.4, { city: 0.7, gutter: 1.3, walla: 1 }, { tout: 4, hoot: 2.5 }, 0.16], // market street
-      [11.4, 12.8, { city: 0.5, gutter: 1, walla: 1.9 }, { tout: 8, hoot: 4, passing: 6 }, 0.16], // the matatu stage
-      [12.8, 17.2, { city: 0.7, gutter: 1.3, walla: 1 }, { tout: 3, hoot: 2.5 }, 0.16],
-      [17.2, 20.6, { city: 0.1, gutter: 1.6, walla: 0 }, { tout: 0, hoot: 1.5, drip: 4 }], // the tunnel rings by itself
+      [21, 7, { city: 1.3, gutter: 0.2 }, {}], // the expressway, over the roofs
+      [7, 9.2, { city: 1, gutter: 0.8 }, {}, 0.08], // down between the piers
+      [9.2, 11.4, { city: 0.7, gutter: 1.3, walla: 1 }, { hoot: 2.5 }, 0.16], // market street
+      [11.4, 12.8, { city: 0.5, gutter: 1, walla: 1.9 }, { hoot: 4, passing: 6 }, 0.16], // the matatu stage
+      [12.8, 17.2, { city: 0.7, gutter: 1.3, walla: 1 }, { hoot: 2.5 }, 0.16],
+      [17.2, 20.6, { city: 0.1, gutter: 1.6, walla: 0 }, { hoot: 1.5, drip: 4 }], // the tunnel rings by itself
     ],
     marks: [
       { at: 17.55, play: 'under', gain: 0.8 },

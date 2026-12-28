@@ -20,7 +20,7 @@ export default class Sunrise {
     this.i++;
     const st = this.race.app.stage;
     st.setAtmosphere(n.atmosphere, n.seconds ?? 20);
-    if (n.say) this.race.radio(n.say);
+    if (n.say) this.race.note(n.say);
     if (n.lights !== undefined) this.race.lit_ = n.lights;
   }
 }

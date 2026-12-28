@@ -10,16 +10,13 @@ const nut = () => {
   return svg(p, HOUSE, { box: [-30, -44, 60, 88], cls: 'cr-nut' });
 };
 export default function credits(C, _, done) {
-  const end = CREDITS.at(-1),
-    rows = CREDITS.slice(1, end && !end[0] ? -1 : undefined),
-    roll = h(
-      'div.cr-roll',
-      h('div.cr-crest', { html: svg(emblemOf('farasi'), HOUSE, { box: [-102, -102, 204, 204] }) }),
-      h('h1.big', CREDITS[0][0]),
-      h('p.cr-by', CREDITS[0][1]),
-      rows.map(([a, b]) => [h('i.cr-mark', { html: nut() }), h('p.quiet', a), h('p.cr-name', b)]),
-      end && !end[0] ? h('div.cr-jina', h('b', end[1]), h('span', 'Hurry, hurry has no blessing')) : null,
-    );
+  const roll = h(
+    'div.cr-roll',
+    h('div.cr-crest', { html: svg(emblemOf('farasi'), HOUSE, { box: [-102, -102, 204, 204] }) }),
+    h('h1.big', CREDITS[0][0]),
+    h('p.cr-by', CREDITS[0][1]),
+    CREDITS.slice(1).map(([a, b]) => [h('i.cr-mark', { html: nut() }), h('p.quiet', a), h('p.cr-name', b)]),
+  );
   const el = h('div', h('div.cr-cloth', roll), h('button.b.sml.mp-back', { 'data-nav': '', onclick: () => done({ type: 'back' }) }, 'Back'));
   let y = 0,
     raf = 0,

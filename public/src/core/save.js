@@ -23,6 +23,7 @@ const fresh = () => ({
     quality: 'auto',
     autoGas: true,
     assist: 'auto',
+    steering: 1,
     shake: 1,
     units: 'kmh',
     online: true,

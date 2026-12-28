@@ -1,4 +1,4 @@
-// The seven worlds: names, palettes and the saying printed on each world's kanga.
+// The seven worlds: names and palettes.
 export const WORLD_IDS = ['pwani', 'nyika', 'jiji', 'ziwa', 'moto', 'kilele', 'nyota'];
 export const WORLDS = {
   pwani: {
@@ -10,7 +10,6 @@ export const WORLDS = {
     emblem: 'dhow',
     palette: { a: '#12B5AE', b: '#FF6A4D', c: '#FFFDF6', ink: '#0B4F6C' },
     blurb: 'A causeway over the sea, a fort gate, a town full of washing lines and one jump across the harbour.',
-    proverb: { sw: 'Haraka haraka haina baraka', en: 'Hurry, hurry has no blessing' },
   },
   nyika: {
     id: 'nyika',
@@ -21,7 +20,6 @@ export const WORLDS = {
     emblem: 'baobab',
     palette: { a: '#C2451E', b: '#FFB52E', c: '#FFF3DC', ink: '#2A120C' },
     blurb: 'Red dirt, long slides and a train to race. Elephants have right of way.',
-    proverb: { sw: 'Haba na haba hujaza kibaba', en: 'Little by little fills the measure' },
   },
   jiji: {
     id: 'jiji',
@@ -32,7 +30,6 @@ export const WORLDS = {
     emblem: 'matatu',
     palette: { a: '#5B3FD0', b: '#FF9A3D', c: '#20E3A2', ink: '#120E2B' },
     blurb: 'The expressway after rain. Every light in the city is there twice.',
-    proverb: { sw: 'Penye wengi pana mengi', en: 'Where there are many, much happens' },
   },
   ziwa: {
     id: 'ziwa',
@@ -43,7 +40,6 @@ export const WORLDS = {
     emblem: 'flamingo',
     palette: { a: '#FF7E98', b: '#BFE0EC', c: '#FFF1E2', ink: '#5A1E4B' },
     blurb: 'Ankle-deep water, a million flamingos and ground that does not like being driven on.',
-    proverb: { sw: 'Maji yakimwagika hayazoleki', en: 'Spilt water cannot be gathered up' },
   },
   moto: {
     id: 'moto',
@@ -54,7 +50,6 @@ export const WORLDS = {
     emblem: 'flame',
     palette: { a: '#FF5A1F', b: '#2B2430', c: '#FFD23A', ink: '#1C141F' },
     blurb: 'A gorge of stone columns under a thunderstorm. The river at the bottom is not water.',
-    proverb: { sw: 'Dawa ya moto ni moto', en: 'The cure for fire is fire' },
   },
   kilele: {
     id: 'kilele',
@@ -65,7 +60,6 @@ export const WORLDS = {
     emblem: 'peak',
     palette: { a: '#12305E', b: '#CFEAF5', c: '#FF8C69', ink: '#0B1C3A' },
     blurb: 'Snow on the equator. Leave in the dark, arrive with the sun.',
-    proverb: { sw: 'Hakuna marefu yasiyo na ncha', en: 'However long the road, it has an end' },
   },
   nyota: {
     id: 'nyota',
@@ -76,12 +70,5 @@ export const WORLDS = {
     emblem: 'sunbird',
     palette: { a: '#1A1250', b: '#FFC83D', c: '#FF7EA8', ink: '#0D0930' },
     blurb: 'A road of light over the clouds. Everyone is invited.',
-    proverb: { sw: 'Penye nia pana njia', en: 'Where there is a will, there is a road' },
   },
-};
-export const SAYINGS = {
-  garage: { sw: 'Mchagua jembe si mkulima', en: 'Someone picking over hoes is not farming' },
-  retry: { sw: 'Kuvunjika kwa koleo si mwisho wa uhunzi', en: 'Breaking the tongs is not the end of the smithing' },
-  win: { sw: 'Mvumilivu hula mbivu', en: 'The patient one eats the ripe fruit' },
-  egg: { sw: 'Akiba haiozi', en: 'What you save does not rot' },
 };

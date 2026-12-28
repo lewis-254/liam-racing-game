@@ -1,19 +1,9 @@
-// "Just drive": small parcels left along the road for Bibi Nuru. Drive through one and she tells you who it is from.
+// "Just drive": small parcels left along the road for Bibi Nuru. Drive through one and you read what it is and who left it.
 import * as THREE from 'three';
 import { bus } from '../../core/bus.js';
 import { damp, sat, smooth } from '../../core/math.js';
 import { Track } from '../../track/track.js';
-import {
-  PARCELS,
-  PARCEL_COINS,
-  PARCEL_COUNT,
-  PARCEL_FIRST,
-  PARCEL_LAST,
-  parcelId,
-  parcelsFound,
-  parcelsTotal,
-  parcelSpot,
-} from '../../story/parcels.js';
+import { PARCELS, PARCEL_COINS, PARCEL_COUNT, parcelId, parcelsFound, parcelsTotal, parcelSpot } from '../../story/parcels.js';
 import { parcelMesh } from '../parcel.js';
 
 const REACH = { along: 2.8, across: 2.3, up: 2.4 };
@@ -84,10 +74,11 @@ export default class Parcels {
     huds[0]?.say(o.p.what, { kind: 'gold' });
     app.audio?.play('feather');
     app.input?.rumble(0, 0.3, 0.5, 200);
-    director?.say({ who: 'nuru', mood: 'warm', text: o.p.say });
-    if (this.list.every(q => q.found) && !(save && parcelsTotal(save) === PARCEL_COUNT))
-      huds[0]?.say('That is all three on this road', { kind: 'note' });
-    if (save && parcelsTotal(save) === PARCEL_COUNT) director?.say({ who: 'nuru', mood: 'warm', text: PARCEL_LAST });
+    director?.say('parcel', `From ${o.p.from}`);
+    if (this.list.every(q => q.found))
+      huds[0]?.say(save && parcelsTotal(save) === PARCEL_COUNT ? 'That is every parcel there is' : 'That is all three on this road', {
+        kind: 'note',
+      });
     bus.emit('parcel:found', { world: this.world, index: o.i });
   }
 
@@ -122,7 +113,7 @@ export default class Parcels {
       o.halo.material.uniforms.uK.value = damp(o.halo.material.uniforms.uK.value, 0.42 + 0.1 * Math.sin(this.time * 3), 6, dt);
       if (near && gap < 95 && gap > 30 && !this.told && race.app.save && !parcelsTotal(race.app.save)) {
         this.told = true;
-        race.director?.say({ who: 'nuru', mood: 'warm', text: PARCEL_FIRST });
+        race.director?.say('parcel', 'A parcel. Drive through it');
       }
     }
   }

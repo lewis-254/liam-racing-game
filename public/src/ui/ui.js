@@ -26,7 +26,7 @@ import challenge from './screens/challenge.js';
 import garage from './screens/garage.js';
 import shelf from './screens/shelf.js';
 import loading from './screens/loading.js';
-import scene from './screens/scene.js';
+import story from './screens/story.js';
 import pause from './screens/pause.js';
 import results from './screens/results.js';
 import film from './screens/film.js';
@@ -47,7 +47,7 @@ const SCREENS = {
   garage,
   shelf,
   loading,
-  scene,
+  story,
   pause,
   results,
   film,

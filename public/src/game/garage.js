@@ -1,4 +1,4 @@
-// Bibi Nuru's workshop: your car on the turntable, tools on the wall, the radio on low. Also where the story starts.
+// Bibi Nuru's workshop: your car on the turntable, tools on the wall.
 import * as THREE from 'three';
 import { bus } from '../core/bus.js';
 import { G } from '../render/shared.js';

@@ -309,7 +309,7 @@ const setup =
         if (w) {
           c.width = w;
           c.height = b;
-          drawKanga(c.getContext('2d'), w, b, id, { px: D, jina: false, border: w * 0.17, plain: open(id) ? null : RAW, fans: false });
+          drawKanga(c.getContext('2d'), w, b, id, { px: D, border: w * 0.17, plain: open(id) ? null : RAW, fans: false });
         }
         setTimeout(next, 0);
       };

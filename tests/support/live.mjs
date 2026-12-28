@@ -64,7 +64,7 @@ class Live {
   mine(c) {
     return this.session.players.indexOf(c);
   }
-  radio() {
+  note() {
     return false;
   }
   freeze(t) {

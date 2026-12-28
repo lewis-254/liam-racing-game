@@ -165,7 +165,7 @@ audio.unlock();                       // from the first tap or key
 audio.volumes({ master, music, sfx, voice });
 const e = audio.engine(carId, { player: true }); e.update(sim, dt, { pan, distance, doppler }); e.stop();
 audio.play(name, { gain = 1, pan = 0, rate = 1, delay = 0 });
-audio.voice(who, text, { onChar, rate }) // -> { duration, stop() }  radio babble in time with the text
+audio.voice(who, text, { rate }) // -> { duration, stop() }  only the laps are called
 // every car has its own horn: it answers `car:horn` on the bus (audio/horns.js)
 audio.ambience(worldId | null, fade);
 audio.duck(amount 0..1, seconds); audio.pause(on);
@@ -181,7 +181,7 @@ The game is one async flow; every screen resolves with what the player chose.
 ```js
 ui.init(root, { save, audio, campaign, cars: CAR_INFO, specs, worlds });
 const action = await ui.go(name, params);
-const hud = ui.hud(playerIndex, { split: false, mode, touch }); hud.update(state, dt); hud.say(text, { kind }); hud.radio({ who, text, mood }); hud.lower(px /* makes room at the top for the mirror */); hud.destroy();
+const hud = ui.hud(playerIndex, { split: false, mode, touch }); hud.update(state, dt); hud.say(text, { kind }); hud.comment({ icon, text }) /* one small line at the top */; hud.learn('drift') /* which key, until the first race is won */; hud.lower(px /* makes room at the top for the mirror */); hud.destroy();
 ui.wipe(worldId) // -> Promise: cloth covers the screen;  ui.unwipe()
 ui.room // what the screen on top leaves open: { box: [left, top, right, bottom] in fractions of the window, hide } or null. The menu picture slides so that the car stands there.
         // A screen with one cloth along a side needs nothing; any other shape exports `room(width, height)` beside its `el`. See ui/room.js
@@ -200,7 +200,7 @@ ui.touch // on-screen controls: { steer −1..1, drift, boost, brake, visible(on
 | `garage` | `{}` | back; emits `garage:show {car, paint, paint2, number}` on the bus while browsing. `{ type: 'drive', world }` when a parcel is to be looked for |
 | `shelf` | – | back, or `{ type: 'drive', world }`: the parcels found in *Just drive* |
 | `loading` | `{ world, title, line }` | returns at once `{ set(0..1), done() -> Promise }` |
-| `scene` | `{ lines, place }` | when the dialogue ends or is skipped |
+| `story` | `{ id, seconds }` | one press after the text has been read; with `seconds` it is a caption that goes by itself |
 | `pause` | `{ event, cfg }` | `{ type: 'resume' \| 'restart' \| 'settings' \| 'photo' \| 'quit' }` |
 | `results` | `{ event, results, you, feathers, coins, best, unlock }`; outside the story also `{ kind, cfg, record, lap, send() }` | `{ type: 'next' \| 'retry' \| 'map' }`; `retry` may carry `gentle`, the setting one step down |
 | `settings`, `credits` | – | `{ type: 'back' }` |
@@ -209,7 +209,7 @@ ui.touch // on-screen controls: { steer −1..1, drift, boost, brake, visible(on
 
 Everything must work with keyboard, mouse, touch and gamepad, from a 360×640 phone to a 2560×1440 desktop, portrait and landscape, with safe-area padding, visible focus and `prefers-reduced-motion`.
 
-**Real data to design against** (already written, read them): `world/info.js` (`WORLDS`: name, meaning, altitude, emblem, palette, blurb, proverb; `SAYINGS`), `story/campaign.js` (`EVENTS`), `car/specs.js` (`SPECS` with garage bars and unlock text, `UPGRADES`), `core/save.js` (`save.data`, `save.driver`, `save.car(id)`, `save.event(id)`, `save.feathers()`, `save.open(id)`, `save.hasCar(id)`, `save.commit()`), `story/portraits.js` (`portrait(id, mood, { size, bg, zoom, live })` returns an SVG string; with `live` it blinks and `talk(el, open)` moves the mouth; `MOODS[id]` lists what each face can do), `story/parcels.js` (`PARCELS`).
+**Real data to design against** (already written, read them): `world/info.js` (`WORLDS`: name, meaning, altitude, emblem, palette, blurb), `story/campaign.js` (`EVENTS`), `car/specs.js` (`SPECS` with garage bars and unlock text, `UPGRADES`), `core/save.js` (`save.data`, `save.driver`, `save.car(id)`, `save.event(id)`, `save.feathers()`, `save.open(id)`, `save.hasCar(id)`, `save.commit()`), `story/portraits.js` (`portrait(id, mood, { size, bg, zoom, live })` returns an SVG string; with `live` it blinks; `MOODS[id]` lists what each face can do), `story/parcels.js` (`PARCELS`).
 
 ## Building things: `world/kit.js`
 
@@ -223,7 +223,7 @@ A plantable prop is `{ lods: [{ geometry, to }, ...], height, radius }`; the nea
 
 ## A race: `race/session.js` and `game/race.js`
 
-`Session` (`race/session.js`) is the pure simulation: cars, positions, laps, pickups, results. It knows nothing about pictures, steps at a fixed 120 Hz and also runs in Node, which is how most rules are tested. `Race` (`game/race.js`) owns everything you see: cameras, car models, HUDs, radio, goals. `Race.phase` goes `setup`, `ready`, `intro` (the flyover and the grid), `race`, `after`, `gone`; `session.state` says whether the lights are still red.
+`Session` (`race/session.js`) is the pure simulation: cars, positions, laps, pickups, results. It knows nothing about pictures, steps at a fixed 120 Hz and also runs in Node, which is how most rules are tested. `Race` (`game/race.js`) owns everything you see: cameras, car models, HUDs, comments, goals. `Race.phase` goes `setup`, `ready`, `intro` (the flyover and the grid), `race`, `after`, `gone`; `session.state` says whether the lights are still red.
 
 Rules that only some events have (dust storm, geysers, lightning, bass rings, traffic, the cold, Kivuli's drain, elimination, the sunrise, Endless Dash) are **systems** in `game/systems`, chosen in `systems/index.js`. Every method is optional:
 
@@ -247,7 +247,7 @@ Anything a player must react to is announced at least 0.9 s ahead with `hazard:w
 
 ## The film of a race: `game/film/index.js`
 
-Every race writes a tape (`game/tape.js`: frame lengths and buttons). After the race the results offer "Watch the film", which drives the tape again and films it. Nothing in a film counts: it has no display, no radio, no goals and never touches the save.
+Every race writes a tape (`game/tape.js`: frame lengths and buttons). After the race the results offer "Watch the film", which drives the tape again and films it. Nothing in a film counts: it has no display, no comments, no goals and never touches the save.
 
 ```js
 const film = new Film(game, race);            // right after the race, while its tape and its world are there (game.js does this in film(race))

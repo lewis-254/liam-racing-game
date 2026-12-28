@@ -36,7 +36,7 @@ async function dash(seed = 11) {
     over: 0,
     freeze() {},
     slowmo() {},
-    radio() {},
+    note() {},
     fail() {
       race.over = S.time;
     },

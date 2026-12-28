@@ -221,10 +221,6 @@
 .ld.out {
   translate: -110vw 0;
 }
-/* the first drive: nothing of the race display is up while the car drives itself, except what Bibi says */
-.hud.off.says .h-radio {
-  opacity: 1;
-}
 /* the road did not load: the same sewn label, in the middle of the cloth, with two things to do */
 .ld-fail {
   position: absolute;
@@ -482,163 +478,71 @@
   }
 }
 
-/* ---- dialogue ---- */
-.s-scene {
+/* ---- the story, a few sentences at a time ---- */
+.s-story {
   cursor: pointer;
 }
-.sc-cloth {
+.so-cloth {
   left: 0;
   right: 0;
   bottom: 0;
   --hem: 2.6rem;
-  min-height: calc(12.2rem + var(--sb));
-  padding: 2.1rem calc(var(--sr) + 22rem) calc(1.6rem + var(--sb)) calc(var(--sl) + 22rem);
+  padding: 2rem calc(var(--sr) + 2rem) calc(1.6rem + var(--sb)) calc(var(--sl) + 2rem);
 }
-.sc-cloth {
-  transition: padding 0.2s;
+.so-cloth > * {
+  max-width: 44rem;
+  margin-left: auto;
+  margin-right: auto;
 }
-.s-scene:not(.has-l) .sc-cloth {
-  padding-left: calc(var(--sl) + 5rem);
-}
-.s-scene:not(.has-r) .sc-cloth {
-  padding-right: calc(var(--sr) + 5rem);
-}
-.sc-face {
-  position: absolute;
-  bottom: calc(1.6rem + var(--sb));
-  width: 17rem;
-  height: 17rem;
-  opacity: 0;
-  z-index: 2;
-}
-.sc-face.left {
-  left: calc(var(--sl) + 2.4rem);
-}
-.sc-face.right {
-  right: calc(var(--sr) + 2.4rem);
-}
-.sc-pic {
-  position: absolute;
-  inset: 0;
-  border: 0.3rem solid var(--kaniki);
-  background: var(--kaniki);
-  transform: scale(0.74) rotate(0);
-  transition: transform 0.26s var(--snap);
-  overflow: hidden;
-}
-.sc-pic svg {
-  width: 100%;
-  height: 100%;
-}
-.sc-pic::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: var(--kaniki);
-  opacity: 0.52;
-  transition: opacity 0.2s;
-}
-.left .sc-pic {
-  transform-origin: 0 100%;
-}
-.right .sc-pic {
-  transform-origin: 100% 100%;
-}
-.sc-face.here {
-  opacity: 1;
-}
-.sc-face.on .sc-pic {
-  transform: rotate(-2deg);
-}
-.sc-face.right.on .sc-pic {
-  transform: rotate(2deg);
-}
-.sc-face.on .sc-pic::after {
-  opacity: 0;
-}
-.sc-who {
-  display: inline-block;
-  background: var(--who);
-  color: var(--chalk);
-  clip-path: var(--pinked);
-  font: 400 1.6rem/1 var(--display);
-  padding: 0.42em 1.2em 0.36em 0.8em;
-  margin: 0 0 0.75rem -0.8rem;
-}
-.sc-who.fm {
-  font-family: var(--bus);
-  font-size: 1.35rem;
-}
-.sc-text {
-  font: 600 1.62rem/1.32 var(--text);
-  max-width: 46rem;
-  min-height: 2.64em;
-  text-wrap: pretty;
-}
-.sc-hid {
-  visibility: hidden;
-}
-.sc-say {
-  display: none;
-  margin-top: 0.55rem;
-}
-.saying .sc-say {
-  display: block;
-  min-height: 4.2rem;
-}
-.sc-sw {
+.so-name {
   font: 400 2.2rem/1.05 var(--display);
   color: var(--accent);
 }
-.sc-en {
-  font: 600 1.2rem/1.3 var(--text);
+.so-text {
+  font: 600 1.5rem/1.38 var(--text);
+  margin-top: 0.5rem;
+  text-wrap: pretty;
+}
+.so-go {
+  font: 600 1.1rem/1.2 var(--text);
   color: var(--soft);
-  opacity: 0;
+  margin-top: 0.9rem;
 }
-.sc-en.on {
-  opacity: 1;
-  transition: opacity 0.25s;
-}
-.sc-next {
+.so-cap {
   position: absolute;
-  right: calc(var(--sr) + 20rem);
-  bottom: calc(1.3rem + var(--sb));
-  width: 1.4rem;
-  height: 1.4rem;
-  color: var(--accent);
-  opacity: 0;
-}
-.ready .sc-next {
-  opacity: 1;
-  animation: nudge 0.55s ease-in-out infinite alternate;
-}
-@keyframes nudge {
-  to {
-    transform: translateY(0.3rem);
-  }
-}
-.sc-skip {
-  position: absolute;
-  right: calc(var(--sr) + 1.4rem);
-  top: calc(var(--st) + 1.2rem);
+  left: 50%;
+  bottom: calc(var(--sb) + 8vh);
+  translate: -50% 0;
+  width: max-content;
+  max-width: min(34rem, 88vw);
   background: var(--kaniki);
-  padding: 0.5rem 0.9rem 0.62rem;
-  font: 600 1.02rem/1 var(--text);
-  overflow: hidden;
+  color: var(--chalk);
+  font: 600 1.45rem/1.3 var(--text);
+  padding: 0.6rem 1.2rem 0.7rem;
+  text-align: center;
+  text-wrap: balance;
 }
-.sc-skip b {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 0.28rem;
-}
-.sc-skip i {
-  position: absolute;
-  inset: 0;
-  background: var(--yolk);
-  transform: scaleX(0);
-  transform-origin: 0 50%;
+@media (orientation: landscape) and (max-height: 500px) {
+  .so-cloth {
+    --hem: 1.5rem;
+    padding-top: 0.9rem;
+    padding-bottom: calc(0.8rem + var(--sb));
+  }
+  .so-cloth > * {
+    max-width: 56rem;
+  }
+  .so-name {
+    font-size: 1.7rem;
+  }
+  .so-text {
+    font-size: 1.35rem;
+    line-height: 1.32;
+    margin-top: 0.25rem;
+  }
+  .so-go {
+    font-size: max(1.02rem, 13px);
+    margin-top: 0.4rem;
+  }
 }
 
 /* ---- pause ---- */
@@ -796,18 +700,6 @@ kbd {
 .r-facts dd {
   font-size: 2.3rem;
   line-height: 1;
-}
-.r-say {
-  margin-top: 1.2rem;
-}
-.r-say b,
-.r-say span {
-  display: block;
-}
-.r-say .lil {
-  font-size: 1.5rem;
-  color: var(--accent);
-  margin-bottom: 0.2rem;
 }
 .r-feathers {
   display: grid;
@@ -1095,44 +987,6 @@ kbd {
 }
 
 @media (orientation: portrait) {
-  .sc-cloth {
-    padding: 1.9rem calc(var(--sr) + 1.4rem) calc(2.4rem + var(--sb)) calc(var(--sl) + 1.4rem);
-    min-height: calc(17rem + var(--sb));
-    --hem: 2.2rem;
-  }
-  .sc-face {
-    width: 11.4rem;
-    height: 11.4rem;
-    bottom: calc(100% + 1.2rem);
-  }
-  .sc-face.left {
-    left: calc(var(--sl) + 1rem);
-  }
-  .sc-face.right {
-    right: calc(var(--sr) + 1rem);
-  }
-  .sc-pic {
-    border-width: 0.24rem;
-  }
-  .sc-text {
-    font-size: 1.34rem;
-  }
-  .sc-sw {
-    font-size: 1.8rem;
-  }
-  .sc-en {
-    font-size: 1.1rem;
-  }
-  .sc-next {
-    right: calc(var(--sr) + 1.4rem);
-  }
-  .sc-who {
-    margin-left: -0.5rem;
-    font-size: 1.4rem;
-  }
-  [data-side='right'] .sc-who {
-    position: relative;
-  }
   .p-cloth {
     top: auto;
     right: 0;
@@ -1165,13 +1019,8 @@ kbd {
   .p-keys {
     display: none;
   }
-  .r-cloth:has(.r-say) {
-    top: calc(var(--st) + 24vh);
-  }
-  .r-cloth:not(:has(.r-say)) {
-    top: calc(var(--st) + 32vh);
-  }
   .r-cloth {
+    top: calc(var(--st) + 32vh);
     right: 0;
     width: auto;
     padding: 1rem 0 calc(0.8rem + var(--sb)) 1.7rem;
@@ -1292,39 +1141,6 @@ kbd {
   }
 }
 @media (orientation: landscape) and (max-height: 500px) {
-  .sc-cloth {
-    min-height: calc(8.6rem + var(--sb));
-    padding: 1.2rem calc(var(--sr) + 14.6rem) calc(1rem + var(--sb)) calc(var(--sl) + 14.6rem);
-    --hem: 1.7rem;
-  }
-  .sc-face {
-    width: 11.6rem;
-    height: 11.6rem;
-    bottom: calc(0.9rem + var(--sb));
-  }
-  .sc-face.left {
-    left: calc(var(--sl) + 1.4rem);
-  }
-  .sc-face.right {
-    right: calc(var(--sr) + 1.4rem);
-  }
-  .sc-text {
-    font-size: 1.4rem;
-  }
-  .sc-who {
-    font-size: 1.3rem;
-    margin-bottom: 0.4rem;
-  }
-  .sc-sw {
-    font-size: 1.7rem;
-  }
-  .saying .sc-say {
-    min-height: 3.4rem;
-    margin-top: 0.2rem;
-  }
-  .sc-next {
-    right: calc(var(--sr) + 13.4rem);
-  }
   .p-cloth {
     width: calc(31rem + var(--sl));
     padding-top: calc(1rem + var(--st));
@@ -1448,25 +1264,6 @@ kbd {
     width: 8.2rem;
     margin-left: -4.1rem;
   }
-  .r-say {
-    margin-top: 0.6rem;
-  }
-  .r-say .lil {
-    font-size: 1.2rem;
-    margin-bottom: 0;
-  }
-  .r-in:has(.r-say) .r-head {
-    min-height: 4.9rem;
-  }
-  .r-in:has(.r-say) .r-stamp {
-    height: 2.05rem;
-  }
-  .r-in:has(.r-say) .r-screen {
-    height: 4.3rem;
-  }
-  .r-in:has(.r-say) .r-ticket small {
-    display: none;
-  }
   .r-gift svg {
     width: 9.5rem;
   }
@@ -1519,12 +1316,8 @@ kbd {
   .in .r-stamp .gold,
   .fast .r-stamp .gold,
   .s2 .r-gift,
-  .fast .r-gift,
-  .ready .sc-next {
+  .fast .r-gift {
     animation: none;
-  }
-  .sc-pic {
-    transition: none;
   }
 }
 
@@ -2167,27 +1960,11 @@ kbd {
   text-wrap: pretty;
 }
 .sh-face {
-  position: relative;
-  background: var(--yolk);
-  overflow: hidden;
-}
-.sh-face svg {
-  position: absolute;
-  left: 50%;
-  bottom: 0;
-  height: 100%;
-  width: auto;
-  transform: translateX(-50%);
-}
-.sh-face.bare {
-  background: none;
   display: grid;
   place-items: center;
   color: #8480bd;
 }
-.sh-face.bare .parcel {
-  position: static;
-  transform: none;
+.sh-face .parcel {
   width: 4.6rem;
   height: 4.6rem;
 }
@@ -2675,22 +2452,6 @@ kbd {
   font: 400 1.9rem/1.16 var(--display);
   text-wrap: balance;
   margin-top: 0.25rem;
-}
-.cr-jina {
-  margin-top: 30vh;
-  background: var(--chalk);
-  color: var(--kaniki);
-  padding: 1.3rem 1rem 1.2rem;
-  border: 0.3rem solid var(--kaniki);
-  outline: 0.16rem solid var(--kaniki);
-  outline-offset: -0.8rem;
-}
-.cr-jina b {
-  display: block;
-  font: 400 1.9rem/1.05 var(--display);
-}
-.cr-jina span {
-  font-weight: 600;
 }
 .still .cr-cloth {
   overflow-y: auto;
@@ -3242,7 +3003,7 @@ kbd {
 
 /* the title over an upright picture leaves no room for a card or a purse */
 @media (orientation: portrait) {
-  .ui:has(.s-title.card) .hud :is(.h-radio, .h-coins) {
+  .ui:has(.s-title.card) .hud :is(.h-note, .h-coins) {
     opacity: 0;
   }
 }

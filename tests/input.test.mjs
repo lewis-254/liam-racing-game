@@ -204,3 +204,19 @@ test('with thumbs, a tap on the egg at the lights revs for a moment; holding it 
   input.lights = false;
   assert.equal(read().gas, 1);
 });
+
+test('the steering setting goes along with every frame, and sharpens the stick and the tilt', () => {
+  pads = [pad(0)];
+  press(pads[0], A);
+  read();
+  pads[0].axes[0] = 0.6;
+  const half = keen => {
+    input.keen = keen;
+    for (let i = 0; i < 30; i++) read();
+    const o = read();
+    assert.equal(o.keen, keen);
+    return o.steer;
+  };
+  const [calm, normal, quick] = [0.7, 1, 1.5].map(half);
+  assert.ok(calm < normal - 0.05 && normal < quick - 0.05, `${calm} ${normal} ${quick}`);
+});

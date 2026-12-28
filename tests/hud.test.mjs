@@ -41,21 +41,19 @@ afterEach(async () => {
   await pass(20);
 });
 
-test('whoever speaks as the flag falls is still shown, with the words, until the line is over', () => {
+test('a comment is one line and an icon among the things at the top, gone after a few seconds and with the flag', () => {
   display();
-  hud.finish({ place: 2, time: 80 });
-  hud.radio({ who: 'nuru', mood: 'warm', text: 'Now fly.', seconds: 3 });
-  assert.ok(hud.card.classList.contains('on'), 'no card');
-  assert.equal(hud.words.textContent, 'Now fly.');
+  hud.comment({ icon: 'storm', text: 'The dust is close. Boost', seconds: 3 });
+  assert.ok(hud.note.classList.contains('on'));
+  assert.equal(hud.note.textContent, 'The dust is close. Boost');
+  assert.equal(hud.note.children.length, 2);
+  assert.ok(hud.top.children.includes(hud.note));
   watch(2);
-  assert.deepEqual(
-    hud.words.children.map(w => w.className),
-    ['on', 'on'],
-    'the words have come',
-  );
+  assert.ok(hud.note.classList.contains('on'));
   watch(1.5);
-  assert.equal(hud.card.classList.contains('on'), false);
-  assert.match(css, /\.hud\.fin\.touch \.h-radio[^{]*\{[^}]*bottom:/, 'on a phone the card would lie on the place and the time');
+  assert.equal(hud.note.classList.contains('on'), false);
+  assert.match(css, /\.h-note \{[^}]*position: absolute; top: calc\(100% \+/, 'it would push what is above it');
+  assert.match(css, /\.hud\.fin \.h-top \{ opacity: 0/);
 });
 
 test('nothing of the display is left lying on the pause menu, not even a lesson', () => {
@@ -67,29 +65,30 @@ test('nothing of the display is left lying on the pause menu, not even a lesson'
   assert.deepEqual(left, []);
 });
 
-test('with thumbs, a voice never lies on what tells how the race stands: where the top is taken it speaks from the side, to the end of its line', () => {
+test('a lesson shows the key until the first race is won, and then never again', () => {
+  display();
+  hud.learn('drift');
+  assert.equal(hud.doing, 'drift');
+  hud.destroy();
   display({ touch: true });
-  hud.radio({ who: 'nuru', text: 'Now fly.', seconds: 3 });
-  assert.equal(hud.el.classList.contains('side'), false, 'the top is free');
-  watch(0.3, { ...DRIVING, timer: 12 });
-  assert.ok(hud.el.classList.contains('side'), 'a clock came up under the card');
-  watch(0.3);
-  assert.ok(hud.el.classList.contains('side'), 'the card jumped back in the middle of a line');
-  watch(4);
-  hud.radio({ who: 'nuru', text: 'Now fly.', seconds: 3 });
-  assert.equal(hud.el.classList.contains('side'), false);
-  assert.match(css, /\.hud\.touch\.side \.h-radio[^{]*\{[^}]*--sidey/);
-  assert.match(css, /\.hud\.touch \.h-radio \{[^}]*--tlw[^}]*--trw/, 'the card is not placed between the plate and the map');
+  hud.learn('gas');
+  assert.equal(hud.doing, 'steer', 'with thumbs there is no gas to press');
+  hud.destroy();
+  save.data.events['pwani-1'] = { done: true, feathers: [] };
+  display();
+  hud.learn('drift');
+  delete save.data.events['pwani-1'];
+  assert.ok(!hud.doing);
 });
 
-test('with thumbs, a drive without a clock keeps the top for Bibi: the three parcels say how many are found', () => {
+test('with thumbs, a drive without a clock keeps the top free: the three parcels say how many are found', () => {
   display({ touch: true, mode: 'stroll' });
   watch(0.3, { ...DRIVING, objective: '2 of 3 parcels', parcels: [true, true, false] });
   assert.equal(hud.obj.hidden, true);
   assert.equal(hud.el.classList.contains('busy'), false);
 });
 
-test('a thumb steers finely near the middle and fully at the end, and a finger by the pause button presses nothing', () => {
+test('a thumb steers evenly from the middle to the end, and a finger by the pause button presses nothing', () => {
   const t = ui.touch;
   t.range = 50;
   const at = d => {
@@ -97,12 +96,21 @@ test('a thumb steers finely near the middle and fully at the end, and a finger b
     return t.steer;
   };
   assert.equal(at(0), 0);
-  assert.equal(at(2), 0, 'a thumb that only trembles');
-  assert.ok(at(5) > 0 && at(5) < 0.06, 'the first millimetre is gentle');
-  assert.ok(Math.abs(at(25) - 0.42) < 0.06, 'half way is a little less than half');
+  assert.equal(at(1.5), 0, 'a thumb that only trembles');
+  assert.ok(at(5) > 0.05 && at(5) < 0.12, 'the first millimetre already steers');
+  assert.ok(Math.abs(at(25) - 0.48) < 0.04, 'half way is half');
   assert.equal(at(50), 1);
   assert.equal(at(-80), -1);
   for (let d = 3; d < 50; d++) assert.ok(at(d + 1) > at(d) && at(d + 1) - at(d) < 0.035, `a jump in the wheel at ${d} px`);
+  t.on = true;
+  const wide = s => {
+    save.data.settings.steering = s;
+    t.measure();
+    return t.range;
+  };
+  assert.ok(wide(1.5) < wide(1) && wide(1) < wide(0.7), 'the setting makes the way of the thumb shorter or longer');
+  save.data.settings.steering = 1;
+  t.on = false;
   t.at = { drift: [780, 327, 54], boost: [770, 210, 54], brake: [690, 345, 31] };
   assert.equal(t.pick(780, 327), 1);
   assert.equal(t.pick(770, 205), 2);
@@ -136,7 +144,7 @@ test('for fingers, whatever can be pressed is 44 px at least, and a phone on its
     /\.tc-pause \{[^}]*width: max\(calc\(3\.2 \* var\(--u\)\), 44px\); height: max\(calc\(3\.2 \* var\(--u\)\), 44px\)/,
     'the pause button',
   );
-  assert.match(css, /\.hud\.touch \.h-radio \{[^}]*font-size: max\(\.94em, 13px\)/, 'the words on the radio');
+  assert.match(css, /\.hud\.touch \.h-note \{[^}]*font-size: max\(1\.06em, 13px\)/, 'the comments');
   assert.doesNotMatch(css.replace(/\/\*[\s\S]*?\*\//g, ''), /\/\/ /, 'a // comment in a stylesheet swallows the rule after it');
 });
 
@@ -190,7 +198,7 @@ test('photo mode, the first drive and the name keep to the same rules for finger
   assert.match(fingers, /\.ph-save \{ min-height: 4[4-9]px/);
   assert.match(
     css,
-    /:has\(\.hud\.says\) ~ \.ui-touch \.tc-pause \{ visibility: hidden/,
+    /:has\(\.hud\.opening\) ~ \.ui-touch \.tc-pause \{ visibility: hidden/,
     'the first drive cannot be stopped: a button that does nothing is worse than none',
   );
   assert.match(
@@ -217,7 +225,7 @@ test('every goal that is counted says what it counts, on every road of the rally
   }
 });
 
-test('on a phone the goals are written out while the lights count down, and until Bibi has finished', () => {
+test('on a phone the goals are written out while the lights count down', () => {
   const event = EVENTS[0],
     goals = event.feathers.map(f => track(f, { stats: STATS })),
     told = () => hud.goals.classList.contains('told');
@@ -225,14 +233,6 @@ test('on a phone the goals are written out while the lights count down, and unti
   watch(0.3, { ...DRIVING, time: 0, goals, countdown: 3 });
   assert.equal(told(), true);
   watch(0.3, { ...DRIVING, time: 2, goals });
-  assert.equal(told(), false);
-  hud.destroy();
-  display({ touch: true, event });
-  watch(0.3, { ...DRIVING, time: 0, goals, countdown: 3 });
-  hud.radio({ who: 'nuru', text: 'Wait for the last light.', seconds: 2 });
-  watch(0.3, { ...DRIVING, time: 2, goals });
-  assert.equal(told(), true, 'the card would jump while she speaks');
-  watch(3, { ...DRIVING, time: 4, goals });
   assert.equal(told(), false);
 });
 

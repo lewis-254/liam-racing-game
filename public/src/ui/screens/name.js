@@ -115,7 +115,7 @@ export default function name(C, { name: was = '' } = {}, done) {
     const D = Math.min(devicePixelRatio || 1, 1.5),
       a = innerWidth * D,
       b = innerHeight * D,
-      bmp = clothBitmap('farasi', a, b, { px: D, jina: false, emblem: false });
+      bmp = clothBitmap('farasi', a, b, { px: D, emblem: false });
     art.width = a;
     art.height = b;
     art.getContext('2d').drawImage(bmp, 0, 0);

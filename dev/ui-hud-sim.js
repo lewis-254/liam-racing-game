@@ -1,4 +1,4 @@
-// A made-up race that drives the real race display. ?screen=hud&state=cruise|drift1|drift2|drift3|full|boost|sun|lights|go|storm|elim|trial|dash|radio|wrong|finish|fail&split=1&touch=1&t=seconds
+// A made-up race that drives the real race display. ?screen=hud&state=cruise|drift1|drift2|drift3|full|boost|sun|lights|go|storm|elim|trial|dash|comment|wrong|finish|fail&split=1&touch=1&t=seconds
 import { eventById } from '/src/story/campaign.js';
 export function runHud(ui, q) {
   let st = q.get('state') || 'cruise';
@@ -111,13 +111,8 @@ export function runHud(ui, q) {
   };
   if (q.get('coach')) setTimeout(() => huds[0].coach(q.get('coach')), 200);
   const fire = (a, f) => setTimeout(f, a * 1000);
-  if (st === 'radio' || q.get('radio'))
-    huds[0].radio({
-      who: q.get('who') || 'nuru',
-      mood: q.get('mood') || 'warm',
-      text: q.get('text') || 'Slow into the corner, fast out of it. The egg likes the wind, not the wall.',
-      seconds: 6,
-    });
+  if (st === 'comment' || q.get('comment'))
+    huds[0].comment({ icon: q.get('icon') || 'storm', text: q.get('text') || 'The dust is close. Boost', seconds: 6 });
   if (q.get('say'))
     fire(+(q.get('sayat') || 0.2), () =>
       huds.forEach(h => h.say(q.get('say'), { kind: q.get('kind2') || 'big', boost: !!q.get('press'), seconds: 6 })),

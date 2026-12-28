@@ -116,7 +116,7 @@ async function frames(end, until = () => false, seconds = 90) {
 test('nobody finds the boost: after nine seconds the game spreads the wings itself, and then the cloth comes down', async () => {
   const end = prologue(game, { fast: true });
   assert.ok(await frames(end), `still going after ${said}`);
-  assert.deepEqual(said, ['open', 'sea', 'yours', 'The egg is full. Press boost']);
+  assert.deepEqual(said, ['The egg is full. Press boost']);
   assert.equal(birds, 1);
   assert.equal(game.app.input.enabled, false);
 });
@@ -161,7 +161,7 @@ test('who presses the golden egg before being asked flies then, and is not asked
   const end = prologue(game, { fast: true });
   press = () => true;
   assert.ok(await frames(end));
-  assert.deepEqual(said, ['open', 'sea', 'yours']);
+  assert.deepEqual(said, []);
   assert.equal(birds, 1);
 });
 
@@ -180,19 +180,18 @@ test('a tab that is hidden for a while misses nothing of the first drive', async
   assert.ok(await frames(end));
 });
 
-test('Bibi speaks of the sea while it is still beside the road, and the name of the game comes with the wings', async () => {
+test('the car is the player\u2019s before the fort gate, and the name of the game comes with the wings', async () => {
   const end = prologue(game, { fast: true });
   game.app.ui.titleCard = () => {
     said.push('title');
   };
   assert.ok(await frames(end, () => game.app.input.enabled));
-  assert.deepEqual(said.slice(0, 2), ['open', 'sea'], 'both are said while the car still drives itself');
+  assert.deepEqual(said, [], 'nobody talks over the sea');
   const road = game.world.track,
     car = game.race.session.player;
-  assert.ok(car.s < road.sAt(7.5), 'the car is the player\u2019s before the fort gate');
+  assert.ok(car.s < road.sAt(7.5));
   assert.ok(await frames(end));
-  assert.deepEqual(said, ['open', 'sea', 'yours', 'The egg is full. Press boost', 'title']);
-  assert.equal(game.race?.director?.muted ?? false, false);
+  assert.deepEqual(said, ['The egg is full. Press boost', 'title']);
 });
 
 test('the old game says how to move, runs nobody over before they have moved, and brings the egg to whoever does nothing', async () => {

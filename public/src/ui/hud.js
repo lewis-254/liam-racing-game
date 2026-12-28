@@ -1,14 +1,12 @@
 // The race display. Quiet by default, loud only when something happens. The game hands over a state every frame; the page is written to only when
 // something a player could see has changed, and things move by transform and opacity alone.
-//   const h = ui.hud(player, { split, mode, touch, event });  h.track(points);  h.update(state, dt);  h.say(text, { kind });  h.radio({ who, mood, text, seconds });  h.finish({ place, time, failed, mode });  h.visible(on);  h.destroy()
+//   const h = ui.hud(player, { split, mode, touch, event });  h.track(points);  h.update(state, dt);  h.say(text, { kind });  h.comment({ icon, text, seconds });  h.finish({ place, time, failed, mode });  h.visible(on);  h.destroy()
 // Besides the state in docs/CONTRACTS.md it understands  score, level, lives (0..5),  bar { label, value 0..1, danger }  and  cold 0..1 (frost on the egg).
 // Give it the campaign event and it names the three feather goals for the first few seconds, and again when one is earned.
-// Until the first race is won it also teaches: when the radio says to hold drift, it shows which key or button that is, and drops it once that has been done.
+// Until the first race is won it also teaches: h.learn('drift') shows which key or button that is, and drops it once that has been done.
 //   h.say(text, { kind: 'hint', seconds, boost: true }) puts any line in the same place;  h.coach('steer' | 'gas' | 'drift' | 'boost') asks for a lesson directly
 import { h, frag, time, gap, num, ord, put, calm } from './dom.js';
-import { coin, featherIcon, tooth, eggIcon, parcelIcon } from './icons.js';
-import { CAST } from '../story/script.js';
-import { portrait } from '../story/portraits.js';
+import { coin, featherIcon, tooth, eggIcon, parcelIcon, mark } from './icons.js';
 import { Egg } from './egg.js';
 import { CONTROLS } from './screens/pause.js';
 import { padsNow } from './screens/setup.js';
@@ -37,25 +35,6 @@ const UNIT = {
   dodge: f => (/ring/.test(f.text) ? 'bass rings' : 'strikes missed'),
   lead: () => 's in the lead',
   geyser: () => 'geysers',
-};
-const faces = new Map();
-const still = (who, mood, speaking) => {
-  const i = new Image();
-  try {
-    i.src = 'data:image/svg+xml,' + encodeURIComponent(portrait(who, mood, { speaking }));
-  } catch {
-    /* no picture, just the words */
-  }
-  i.alt = '';
-  i.ready = i.decode?.().catch(() => {});
-  return i;
-};
-/** Two pictures of a face, resting and mid-word, decoded before they are needed so a line of radio never costs a frame. */
-const face = (who, mood = 'neutral') => {
-  const k = who + '|' + mood;
-  if (!faces.has(k)) faces.set(k, [still(who, mood, false), still(who, mood, true)]);
-  if (faces.size > 24) faces.delete(faces.keys().next().value);
-  return faces.get(k);
 };
 const on = (el, cls, v) => {
   const k = '_' + cls;
@@ -120,10 +99,7 @@ export class Hud {
     this.lights = h('div.h-lights', this.suns);
     this.wrong = h('p.h-wrong', 'Wrong way');
     this.msg = [0, 1].map(() => h('p.h-say'));
-    this.face = h('span.h-face');
-    this.who = h('b.h-who');
-    this.words = h('span.h-words');
-    this.card = h('div.h-radio', this.face, h('p', this.who, this.words));
+    this.note = h('p.h-note'); // one line with an icon, under whatever else hangs from the middle of the top
     this.caps = h('span.h-caps');
     this.told = h('span');
     this.lesson = h('p.h-coach', this.caps, this.told);
@@ -157,9 +133,8 @@ export class Hud {
       (this.tr = h('div.h-tr', this.map, this.coins)),
       this.speed,
       this.eggBox,
-      (this.top = h('div.h-top', this.lights, this.obj, this.clock, this.bar)),
+      (this.top = h('div.h-top', this.lights, this.obj, this.clock, this.bar, this.note)),
       h('div.h-mid', this.wrong, this.msg),
-      this.card,
       this.ring,
       this.lesson,
     );
@@ -168,8 +143,8 @@ export class Hud {
     this.eggBox.prepend(this.egg.el);
     C.huds.append(this.el);
     this.sized = new ResizeObserver(() => this.fit());
-    for (const e of [this.top, this.card, this.tl, this.tr, ...this.top.children]) this.sized.observe(e);
-    this.touch = !split && touch; // where the top is crowded, the radio card goes below what is really there (hud.css)
+    for (const e of [this.top, this.tl, this.tr]) this.sized.observe(e);
+    this.touch = !split && touch;
     this.resize = this.resize.bind(this);
     addEventListener('resize', this.resize);
     this.finger = e => {
@@ -182,32 +157,19 @@ export class Hud {
     addEventListener('pointerdown', this.finger);
     addEventListener('keydown', this.keyed);
     this.resize();
-    for (const w of ['nuru', 'zawadi']) face(w, 'neutral');
   }
-  /** How much room the things around the edge take just now: the radio card finds its place by these (hud.css). With thumbs, a top too narrow for a card sends it to the side. */
+  /** How much room the things around the edge take just now: what is in the middle keeps clear of them (hud.css). */
   fit() {
-    const s = this.el.style,
-      tl = this.tl,
-      tr = this.tr,
-      W = this.el.clientWidth,
-      w = tl.offsetWidth,
-      r = tr.offsetWidth,
-      th = tl.offsetHeight,
-      top = this.top.offsetHeight,
-      f = Math.max(13, this.em);
-    let mid = 0;
-    for (const e of this.top.children) mid = Math.max(mid, e.offsetWidth);
-    const beside = Math.min(19 * f, 0.42 * W) + 2 * this.em < (W - mid) / 2; // a card at the side fits beside what hangs from the middle of the top: then it need not go below it
-    for (const [k, v] of [
-      ['top', top],
-      ['card', this.card.offsetHeight],
-      ['tlw', w],
-      ['tlh', th],
-      ['trw', r],
-      ['sidey', beside ? th : Math.max(th, top + (this.low || 0))],
+    const W = this.el.clientWidth;
+    let l = this.tl.offsetLeft + this.tl.offsetWidth,
+      r = W - this.tr.offsetLeft;
+    if (W - 2 * Math.max(l, r) > 24 * this.em) l = r = Math.max(l, r); // there is room for a comment in the very middle
+    for (const [k, px] of [
+      ['top', this.top.offsetHeight],
+      ['left', l],
+      ['right', r],
     ])
-      s.setProperty('--' + k, v + 'px');
-    on(this.el, 'tight', W - w - r - 7 * this.em < 17 * f);
+      this.el.style.setProperty('--' + k, px + 'px');
   }
   setTouch(v) {
     if (v !== this.touch) this.learnt();
@@ -342,7 +304,7 @@ export class Hud {
       this.mapT = 0.032;
       this.dots(o.map);
     }
-    if (this.card._on) this.speak(dt);
+    if (this.noteT > 0 && (this.noteT -= dt) <= 0) this.note.classList.remove('on');
     this.tell(dt);
     // the rest can wait for a tenth of a second
     this.slow -= dt;
@@ -434,7 +396,6 @@ export class Hud {
       this.bar.hidden = true;
     }
     on(this.el, 'busy', !!ob || tm != null || !!o.bar || o.countdown != null);
-    if (this.card._on && this.el._busy && !this.el._side) on(this.el, 'side', true);
     if (o.goals) this.feathers(o.goals, o);
     if (o.parcels) this.parcels(o.parcels);
   }
@@ -548,8 +509,8 @@ export class Hud {
       this.goals.hidden = !F && !G.some(Boolean);
     }
     on(this.el, 'goals', !this.goals.hidden);
-    // with thumbs only while the lights count down, or until Bibi has finished: her card hangs below them and must not jump. An upright phone has no room for it
-    on(this.goals, 'told', !!F && o.time < (!this.touch ? 5.5 : this.tall ? 0 : this.card._on && this.goals._told ? 5.5 : 1.2));
+    // with thumbs only while the lights count down. An upright phone has no room for it
+    on(this.goals, 'told', !!F && o.time < (!this.touch ? 5.5 : this.tall ? 0 : 1.2));
     G.forEach((g, i) => {
       if (!g) return;
       const key = g.done ? 'x' : g.value,
@@ -710,61 +671,18 @@ export class Hud {
     const q = this.queue.shift();
     if (q) this.say(q[0], { kind: q[1] });
   }
-  /** Someone on the radio. The game plays the voice; this shows the face and the words, a word at a time. Also after the flag: what is said at the line is heard then. */
-  radio({ who = 'nuru', mood = 'neutral', text = '', seconds = 0 } = {}) {
-    const c = CAST[who] || { name: who, color: INK },
-      [rest, word] = face(who, mood);
-    this.card.style.setProperty('--who', c.color);
-    this.lips = calm() ? null : word.cloneNode();
-    this.face.replaceChildren(rest.cloneNode(), ...(this.lips ? [this.lips] : []));
-    this.ajar(false);
-    this.who.className = 'h-who' + (who === 'achieng' ? ' fm' : '');
-    this.who.textContent = who === 'achieng' ? 'Kasi FM' : c.name;
-    const W = text.split(' ');
-    this.words.replaceChildren(...W.flatMap((w, i) => [h('i', w), i < W.length - 1 ? ' ' : '']));
-    let at = 0;
-    const len = text.length || 1,
-      dur = Math.max(0.4, (seconds || len * 0.055 + 1.8) - 1.8);
-    this.wordAt = W.map(w => {
-      const t = (at / len) * dur;
-      at += w.length + 1;
-      return t;
-    });
-    this.wi = 0;
-    this.rt = 0;
-    this.rEnd = seconds || dur + 1.8;
-    this.line = text;
-    this.lineDur = dur;
-    if (this.teach) {
-      const l = /\bthe gas\b/i.test(text) ? 'gas' : /\bhold drift\b/i.test(text) ? 'drift' : /\bhold boost\b/i.test(text) ? 'boost' : null;
-      if (l === 'boost')
-        this.cold = true; // shown as soon as there is something to spend
-      else if (l) this.coach(l === 'gas' && this.touch ? 'steer' : l);
-    }
-    on(this.el, 'side', !!(this.el._busy || this.el._tight));
-    this.card._on = true;
-    this.card.classList.add('on');
-    on(this.el, 'talk', true);
+  /** A comment on the race: one line and an icon, small, at the top. */
+  comment({ icon, text = '', seconds = 3 } = {}) {
+    this.note.replaceChildren(mark(icon), h('span', text));
+    this.note.classList.add('on');
+    this.noteT = seconds;
   }
-  /** get the faces of an event ready while it loads */
-  prepare(lines) {
-    for (const l of lines) face(l.who, l.mood);
-  }
-  ajar(v) {
-    this.open = v;
-    if (this.lips) this.lips.style.opacity = v ? 1 : 0;
-  }
-  speak(dt) {
-    this.rt += dt;
-    const word = this.rt < this.lineDur && /[aeiouy]/i.test(this.line.charAt((this.rt / this.lineDur) * this.line.length));
-    if (word !== this.open) this.ajar(word);
-    const L = this.words.children;
-    while (this.wi < L.length && this.wordAt[this.wi] <= this.rt) L[this.wi++].className = 'on';
-    if (this.rt > this.rEnd) {
-      this.card._on = false;
-      this.card.classList.remove('on');
-      on(this.el, 'talk', false);
-    }
+  /** Show which key or button does this, for whoever has not won a race yet. */
+  learn(what) {
+    if (!this.teach) return;
+    if (what === 'boost')
+      this.cold = true; // shown as soon as there is something to spend
+    else this.coach(what === 'gas' && this.touch ? 'steer' : what);
   }
   /** Over the line, or not. Everything else steps back. */
   finish({ place, time: t, failed, mode = this.mode } = {}) {

@@ -2,7 +2,7 @@
 
 A Liam Project.
 
-A racing game that runs in a web page. You find a golden egg on the road, belt it into the passenger seat, and drive it from the Indian Ocean to the top of the mountain, 4,985 metres up, before it goes cold. Seven worlds, nine cars, thirteen events, and a grandmother on the radio.
+A racing game that runs in a web page. You find a golden egg on the road, belt it into the passenger seat, and drive it from the Indian Ocean to the top of the mountain, 4,985 metres up, before it goes cold. Seven worlds, nine cars, thirteen events.
 
 The first game, four flat lanes and one red car, is still here: it is how the story starts, and you can play it on its own at `/classic/`.
 
@@ -23,6 +23,8 @@ The first game, four flat lanes and one red car, is still here: it is how the st
 Driving well warms the egg. Boost spends the warmth. Fill it right up and press boost, and you find out why it is called Sunbird.
 
 After a race you can watch the film of it, cut from your best moments, and save it as a video. The pause menu has a camera: walk round your car, choose a look, and send the picture home as a postcard. Any lap you are proud of can be sent to a friend as a link, and they race against you.
+
+Steering too slow or too nervous? Settings, also from the pause menu, has *Steering*: calm, normal, quick or very quick.
 
 **Pole pole** is the gentle setting: one finger on the gas is enough to finish any road.
 

@@ -34,23 +34,8 @@ import {
   mtof,
   smooth,
 } from './synth.js';
-import { plan, speak, VR } from './voice.js';
 
 /* ---------- small instruments */
-const up = (x, k = SR / VR) => {
-  const o = new Float32Array(Math.floor(x.length * k));
-  for (let i = 0; i < o.length; i++) {
-    const p = i / k,
-      a = p | 0,
-      u = p - a;
-    o[i] = x[a] * (1 - u) + (x[a + 1] || 0) * u;
-  }
-  return new Sig(o).lp(VR * 0.42);
-};
-const shout = (text, { who = 'other', rate = 1, top = 1900, mood = 'neutral' } = {}) =>
-  up(speak(plan(who, text, { rate, mood, radio: false })))
-    .hp(320)
-    .lp(top); // somebody a street away
 const gust = (hz, sec, lo = 0.25) => {
   const a = drift(hz, sec + 4),
     b = drift(hz * 2.7, sec + 4);
@@ -267,20 +252,6 @@ export const SOUNDS = {
     },
     2,
     0.8,
-  ],
-  seller: [
-    v => {
-      const m = new Mix(5),
-        t = [
-          ['Samaki! Samaki safi!', 'achieng'],
-          ['Maji, maji baridi!', 'radi'],
-          ['Karibu! Karibu sana!', 'baraka'],
-        ][v];
-      m.add(shout(t[0], { who: t[1], rate: 0.9 }), { g: 1 });
-      return far(m, 1.5, 0.4).out(-12);
-    },
-    3,
-    0.7,
   ],
 
   /* ===== nyika: dry wind, a wall of insects, birds a long way off ===== */
@@ -566,21 +537,6 @@ export const SOUNDS = {
     2,
     0.8,
     { key: 1 },
-  ],
-  tout: [
-    v => {
-      const m = new Mix(4.5),
-        t = [
-          ['Beba beba beba! Tao, tao!', 'radi'],
-          ['Mbao, mbao! Twende!', 'achieng'],
-          ['Haya, haya! Songa!', 'other'],
-        ][v];
-      m.add(shout(t[0], { who: t[1], rate: 1.15 }), {});
-      m.each(s => s.echo(0.21, 0.3, 0.25, 2));
-      return far(m, 1.8, 0.4, 2000).out(-12);
-    },
-    3,
-    0.7,
   ],
   drip: [v => new Mix(1.5).add(drop(v), { g: 1 }).verb({ mix: 0.3, t60: 1.6, damp: 3800 }).out(-16), 4, 0.7],
 
@@ -1246,31 +1202,6 @@ export const SOUNDS = {
     2,
     0.6,
   ],
-  radio: [
-    v => {
-      const text = [
-          'Na sasa anapiga mpira, anapiga, anapita! Goooli!',
-          'Mpira uko katikati. Omondi. Omondi kwa Kibet. Kibet bado.',
-          'Habari za asubuhi. Hali ya hewa leo ni nzuri kabisa.',
-        ][v],
-        T = 7,
-        m = new Mix(T),
-        x = speak(plan(v === 2 ? 'naserian' : 'radi', text, { rate: v ? 0.95 : 1.2, radio: false }));
-      m.add(up(x), { at: 0.4, g: 1 });
-      if (v < 2)
-        m.add(
-          pink(T)
-            .bp(900, 0.5)
-            .env(v ? t => 0.5 : sseg(0, 0.4, 2.2, 0.5, 3.4, 1, 5.5, 0.8, T, 0)),
-          { g: 0.7 },
-        );
-      m.add(noise(T).bp(2600, 0.8), { g: 0.03 });
-      m.each(s => s.hp(420, 0.8).lp(2100, 0.9).sat(2));
-      return small(m.env(sseg(0, 0, 0.5, 1, T - 1, 1, T, 0)), 0.2).out(-18);
-    },
-    3,
-    0.6,
-  ],
   cockerel: [
     () => {
       const m = new Mix(3.2),
@@ -1638,7 +1569,6 @@ export const PLACES = {
     more: [['walla', 0.75]],
     spots: [
       ['gull', 4, 12, 0.42],
-      ['seller', 24, 55, 0.26],
       ['bike', 26, 60, 0.2],
       ['pennant', 30, 80, 0.3],
     ],
@@ -1674,7 +1604,6 @@ export const PLACES = {
     spots: [
       ['hoot', 7, 18, 0.26],
       ['passing', 14, 34, 0.3],
-      ['tout', 20, 44, 0.22],
       ['drip', 1.5, 6, 0.3],
     ],
   },
@@ -1750,7 +1679,6 @@ export const PLACES = {
       ['spanner', 16, 40, 0.24],
       ['hammer', 14, 34, 0.24],
       ['airline', 16, 40, 0.22],
-      ['radio', 16, 34, 0.3],
       ['cockerel', 40, 110, 0.22],
     ],
   },

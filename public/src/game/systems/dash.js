@@ -22,14 +22,6 @@ const LIVES = 5,
   FIRST = 15,
   FURTHER = 270; // where the first car waits, and how far off the others join
 const CALLED = { matatu: 'a matatu', car: 'a car', tuktuk: 'a tuk-tuk', boda: 'a motorbike', lorry: 'a lorry', bus: 'a bus' };
-/** Achieng is watching from the studio of Kasi FM. */
-const FM = {
-  1: ['warm', 'Kasi FM, live above the expressway. One driver against the whole of Jiji. Let us see.'],
-  3: ['warm', 'Somebody is in a hurry tonight. Move over, people, move over.'],
-  6: ['laugh', 'Level six! Every matatu in town is asking who that is.'],
-  10: ['warm', 'Level ten! I have stopped the music. I want to hear this.'],
-  15: ['laugh', 'Fifteen! Mama, come and look at this. Come and look!'],
-};
 
 export default class Dash {
   constructor(race) {
@@ -95,8 +87,6 @@ export default class Dash {
       this.say(`Level ${this.level}`, 'big');
       this.race.app.audio?.play('lap');
       if (this.level % 2 === 0) this.life();
-      const line = FM[this.level];
-      if (line) this.race.director?.say({ who: 'achieng', mood: line[0], text: line[1] });
     }
     if (this.best && !this.told && this.score > this.best) {
       this.told = true;
@@ -159,10 +149,6 @@ export default class Dash {
     this.traffic?.update(dt, S);
     if (S.state !== 'race') return;
     const p = S.player;
-    if (!this.on) {
-      this.on = true;
-      if (FM[1]) this.race.director?.say({ who: 'achieng', mood: FM[1][0], text: FM[1][1] });
-    }
     this.dist += Math.max(0, p.v) * dt;
     this.comboT -= dt;
     if (this.comboT <= 0) this.combo = 0;

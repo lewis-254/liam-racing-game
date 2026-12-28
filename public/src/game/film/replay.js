@@ -1,4 +1,4 @@
-// Plays the film. It stands where a Race stands (game.mode, game.race) but nobody drives and nothing counts: no display, no radio, no rumble,
+// Plays the film. It stands where a Race stands (game.mode, game.race) but nobody drives and nothing counts: no display, no comments, no rumble,
 // nothing saved. The race runs again on two reels (reel.js). While one is on screen the other hurries to the next moment, so a cut is a cut.
 //
 //   const replay = new Replay(app, world, report, cut, { tape, sight, calm });  await replay.load();  await replay.start();

@@ -1,9 +1,8 @@
-// Bibi's shelf: what people have left for her beside the roads, three from every world. Open one you have found and she tells you again
-// who it is from. The ones still out there say where to look, and one press takes you to that road.
-import { h, calm } from '../dom.js';
+// Bibi's shelf: what people have left for her beside the roads, three from every world. Open one you have found to read who
+// it is from. The ones still out there say where to look, and one press takes you to that road.
+import { h } from '../dom.js';
 import { parcelIcon } from '../icons.js';
-import { portrait, talk } from '../../story/portraits.js';
-import { BIBI_PAINT, PARCELS, PARCEL_COUNT, PARCEL_LAST, parcelsFound, parcelsTotal } from '../../story/parcels.js';
+import { BIBI_PAINT, PARCELS, PARCEL_COUNT, parcelsFound, parcelsTotal } from '../../story/parcels.js';
 
 /** Two of a world's colours that can be seen on dark cloth: the bundle and its knot. */
 const bright = hex => {
@@ -17,8 +16,7 @@ export default function shelf(C, _, done) {
     worlds = Object.keys(PARCELS).filter(w => C.worlds[w]);
   const total = parcelsTotal(S),
     full = total === PARCEL_COUNT;
-  let voice = null,
-    chosen = null,
+  let chosen = null,
     first = null;
 
   const face = h('div.sh-face'),
@@ -28,51 +26,27 @@ export default function shelf(C, _, done) {
   const drive = h('button.b.sml', { 'data-nav': '', hidden: true, onclick: () => go() }, 'Drive there');
   const note = h('div.sh-note', { 'aria-live': 'polite' }, face, h('div', what, from, words));
 
-  const hush = () => {
-    voice?.stop?.();
-    voice = null;
-    talk(face, false);
-  };
-  const bibi = mood => {
-    if (face._mood !== mood) {
-      face._mood = mood;
-      face.innerHTML = portrait('nuru', mood, { live: !calm() });
-    }
-    face.classList.remove('bare');
-  };
   function show(p) {
     if (p === chosen) return;
     chosen = p;
-    hush();
     drive.hidden = p.got || !p.open;
+    face.replaceChildren(parcelIcon(p.got, ...pair(C.worlds[p.world].palette)));
     if (p.got) {
-      bibi('warm');
       what.textContent = p.what;
       from.textContent = `from ${p.from}`;
       words.textContent = p.say;
       return;
     }
-    face._mood = '';
-    face.replaceChildren(parcelIcon(false));
-    face.classList.add('bare');
     what.textContent = p.open ? 'Still out there' : 'Further up the mountain';
     from.textContent = p.open ? `Somewhere in ${C.worlds[p.world].name}` : '';
     words.textContent = p.open ? p.hint : `You have not been to ${C.worlds[p.world].name} yet`;
   }
-  /** Found: hear it again. Not found: go and look. A thumb cannot point before it presses, so there it only shows the hint, and the button below drives. */
+  /** Found: read about it. Not found: go and look. A thumb cannot point before it presses, so there it only shows the hint, and the button below drives. */
   function open(p) {
     show(p);
-    if (!p.got) {
-      if (!p.open) C.play('denied');
-      else if (C.input() !== 'touch') go();
-      return;
-    }
-    hush();
-    try {
-      voice = C.audio?.voice?.('nuru', p.say, { onChar: k => talk(face, /[aeiouy]/i.test(p.say[k])) }) || null;
-    } catch {
-      voice = null;
-    }
+    if (p.got) return;
+    if (!p.open) C.play('denied');
+    else if (C.input() !== 'touch') go();
   }
   const go = () => {
     if (chosen && !chosen.got && chosen.open) done({ type: 'drive', world: chosen.world });
@@ -122,8 +96,8 @@ export default function shelf(C, _, done) {
 
   if (full) {
     what.textContent = 'All of them';
-    words.textContent = PARCEL_LAST;
-    bibi('warm');
+    words.textContent = 'Every one of them is on the shelf.';
+    face.replaceChildren(parcelIcon(true, ...BIBI_PAINT));
   }
-  return { el, cloth: 'farasi', back, first: () => first?.b, destroy: hush };
+  return { el, cloth: 'farasi', back, first: () => first?.b };
 }

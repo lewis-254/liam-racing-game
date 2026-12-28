@@ -19,8 +19,8 @@ Object.assign(ui, {
   wipe: async () => {},
   unwipe: async () => {},
   go: async (id, p) => {
-    const a = id === 'scene' ? { type: 'done' } : answers.shift();
-    seen.push(id === 'scene' ? p.id : id);
+    const a = id === 'story' ? { type: 'done' } : answers.shift();
+    seen.push(id === 'story' ? 'story:' + p.id : id);
     if (id === 'results') seen.last = p;
     if (typeof a === 'function') return a(p);
     assert.ok(a, `the game asks for an answer on "${id}" after ${seen.join(', ')}`);
@@ -82,7 +82,6 @@ Object.assign(Race.prototype, {
     return outcome(this.how);
   },
   pause() {},
-  hush() {},
   hideHud() {},
   dispose() {},
 });
@@ -91,7 +90,6 @@ Object.assign(Race.prototype, {
 const won = (n, feathers = [true, false, false]) => {
   for (const e of EVENTS.slice(0, n)) {
     save.data.events[e.id] = { done: true, best: 90, place: 1, feathers: [...feathers] };
-    save.data.seen[e.id + ':after'] = true;
   }
 };
 
@@ -167,21 +165,26 @@ test('every loss makes the next try a little easier, and a gentler setting count
   );
 });
 
-test('the closing scene of an event is told once, however often it is driven before going on', async () => {
-  races = [{ won: true }, {}, { won: true }, { won: true }];
-  answers = ['retry', 'retry', 'next', 'next'];
+test('the story is told once, before the first try, and never for an event that has been won', async () => {
+  races = [{}, {}, { won: true }, {}];
+  answers = ['retry', 'map', 'next', 'map'];
   await game.event('pwani-1', { straight: true });
-  assert.equal(seen.filter(s => s === 'pwani-1:after').length, 1);
+  assert.equal(seen.slice(0, 3).join(', '), 'race, story:pwani-1, flyover', 'over the road it is about');
   await game.event('pwani-1', { straight: true });
-  assert.equal(seen.filter(s => s === 'pwani-1:after').length, 1);
+  await game.event('pwani-1', { straight: true });
+  assert.equal(seen.filter(s => s === 'story:pwani-1').length, 1);
+  seen.length = 0;
+  won(2);
+  races = [{}];
+  answers = ['map'];
+  await game.event('pwani-2', { straight: true });
+  assert.ok(!seen.some(s => s.startsWith('story')), seen.join(', '));
 });
 
-test('win, drive it again, lose, go to the map: the closing scene was not missed', async () => {
+test('win, drive it again, lose, go to the map: the win counts, and the credits are not missed', async () => {
   races = [{ won: true }, {}];
   answers = ['retry', 'map'];
   await game.event('pwani-1', { straight: true });
-  assert.equal(seen.filter(s => s === 'pwani-1:after').length, 1);
-  assert.ok(seen.indexOf('pwani-1:after') < seen.lastIndexOf('race'), 'told while the win is fresh');
   assert.equal(save.event('pwani-1').done, true);
   won(EVENTS.length - 1);
   seen.length = 0;
@@ -312,7 +315,7 @@ test('every car that opens is announced: by an event, or by the feathers', () =>
   assert.deepEqual(game.bank(EVENTS[7], outcome({ won: true })).unlock, []);
 });
 
-test('what is changed in the pause menu counts at once: softer flashes, miles, radio words, a calmer camera', () => {
+test('what is changed in the pause menu counts at once: softer flashes, miles, comments, a calmer camera, the steering', () => {
   let told = 0;
   game.race = {
     cams: [{ shake: 1 }],
@@ -325,10 +328,14 @@ test('what is changed in the pause menu counts at once: softer flashes, miles, r
     ],
     director: { subtitles: true },
   };
-  Object.assign(save.data.settings, { quality: 'high', reducedFlashes: true, subtitles: false, shake: 0 });
+  Object.assign(save.data.settings, { quality: 'high', reducedFlashes: true, subtitles: false, shake: 0, steering: 1.5 });
   game.settings();
+  assert.equal(game.input.keen, 1.5);
   assert.deepEqual([game.stage.reducedFlashes, game.race.director.subtitles, game.race.cams[0].shake, told], [true, false, 0, 1]);
   game.race = null;
+  save.data.settings.steering = undefined; // a game saved before there was such a setting
+  game.settings();
+  assert.equal(game.input.keen, 1);
 });
 
 test('coming back from the first Turbo Dash, the menu is there again', async () => {

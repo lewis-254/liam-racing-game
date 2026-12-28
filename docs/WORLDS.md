@@ -76,7 +76,7 @@ export default {
 
 **Light without a hitch.** Never add a light to the scene, or remove one, or switch its `visible`, while the game is running: every lit material is rebuilt and the picture stands still for a second or more. A fire, a lantern or a flash asks for the one light that is always there: `ctx.fx?.lamp?.(x, y, z, r, g, b, intensity)` in every frame that it burns (linear colour; the brightest near the camera wins). Everything else glows by itself: `LightPools`, emissive paint, `fx.glows`.
 
-`race.radio('train' | 'birds')` makes someone say something about it (once per race). `player.s`, `player.lap` and `ctx.track.sAt(controlPoint)` tell you where the player is. `ctx.world.mirror = car => 0..1` replaces the fixed `mirror` amount when it should depend on where the car is.
+`race.note('train')` brings up the comment that waits for it in `story/script.js` (once per race). `player.s`, `player.lap` and `ctx.track.sAt(controlPoint)` tell you where the player is. `ctx.world.mirror = car => 0..1` replaces the fixed `mirror` amount when it should depend on where the car is.
 
 ### Hooks the game reads
 

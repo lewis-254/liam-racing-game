@@ -52,7 +52,6 @@ export default class Lightning {
         p.spinOut(this.L.spin, this.L.keep);
         this.race.fxs[0].hit = 1;
         this.race.app.input?.rumble(0, 1, 1, 350);
-        this.race.radio('strike');
       } else if (Math.abs(g) < 18) this.close = m.wave;
       // the wave is past when its last circle has closed: only then is it known whether all of them missed
       if (this.close === m.wave && this.hit !== m.wave && !this.list.some(o => o.on && o.wave === m.wave)) {

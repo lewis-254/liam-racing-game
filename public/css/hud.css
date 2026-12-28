@@ -40,7 +40,6 @@
 .h-tr,
 .h-speed,
 .h-egg,
-.h-radio,
 .h-top {
   transition:
     transform 0.34s var(--sweep),
@@ -62,7 +61,6 @@
 }
 .hud.off .h-mid,
 .hud.off .h-top,
-.hud.off .h-radio,
 .hud.off .h-end,
 .hud.fin .h-mid,
 .hud.fin .h-top {
@@ -601,67 +599,36 @@
   animation: throb 0.4s ease-in-out infinite alternate;
 }
 
-.h-radio {
+.h-note {
   position: absolute;
-  left: calc(var(--sl) + var(--mx));
-  bottom: calc(var(--sb) + var(--my));
-  width: 26em;
-  min-height: 6.6em;
+  top: calc(100% + 0.5em);
+  left: calc(var(--left, 0px) + 0.6em);
+  right: calc(var(--right, 0px) + 0.6em);
+  width: fit-content;
+  margin: 0 auto;
   display: flex;
-  align-items: stretch;
+  align-items: center;
+  gap: 0.55em;
   background: var(--kaniki);
-  transform: translate3d(calc(-100% - 4em), 0, 0);
-  visibility: hidden;
-  transition:
-    transform 0.3s var(--sweep),
-    visibility 0s 0.3s;
-}
-.h-radio.on {
-  transform: none;
-  visibility: visible;
-  transition:
-    transform 0.34s var(--sweep),
-    visibility 0s;
-}
-.h-face {
-  flex: none;
-  width: 6.6em;
-  background: var(--who);
-  overflow: hidden;
-  position: relative;
-}
-.h-face img {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 100%;
-}
-.h-radio p {
-  padding: 0.72em 1em 0.75em 0.95em;
-  font-weight: 600;
-  line-height: 1.27;
-  align-self: center;
-}
-.h-who {
-  display: block;
-  font: 400 1.12em/1 var(--display);
-  color: var(--yolk);
-  margin-bottom: 0.3em;
-}
-.h-who.fm {
-  font-family: var(--bus);
-  font-size: 1.02em;
-  color: #20e3a2;
-}
-.h-words i {
-  font-style: normal;
+  color: var(--chalk);
+  font: 700 1.25em/1.15 var(--text);
+  padding: 0.4em 0.85em 0.44em 0.6em;
+  text-wrap: balance;
   opacity: 0;
+  transform: translate3d(0, -0.5em, 0);
+  transition:
+    transform 0.18s var(--sweep),
+    opacity 0.14s;
 }
-.h-words i.on {
+.h-note.on {
   opacity: 1;
+  transform: none;
+}
+.h-note .mark {
+  flex: none;
+  width: 1.25em;
+  height: 1.25em;
+  color: var(--yolk);
 }
 
 .h-coach {
@@ -795,21 +762,10 @@
 .hud.free .h-map {
   display: none;
 }
-/* a tall window without touch: the radio goes up, out of the way of the egg */
-.hud.solo.tall:not(.touch) .h-radio {
-  left: calc(var(--sl) + 0.8em);
-  right: calc(var(--sr) + 0.8em);
-  bottom: auto;
-  width: auto;
-  top: calc(var(--st) + 13.8em);
-}
+/* a tall window without touch */
 .hud.solo.tall:not(.touch) .h-top {
   top: calc(var(--st) + 13.6em);
 }
-.hud.solo.tall.busy:not(.touch) .h-radio {
-  top: calc(var(--st) + var(--top, 6.9em) + 14.1em);
-}
-.hud.solo.tall:not(.touch).talk .h-mid,
 .hud.solo.tall:not(.touch).busy .h-mid {
   top: 41%;
 }
@@ -826,9 +782,6 @@
 .hud.split.busy .h-mid,
 .hud.split.touch.busy:not(.tall) .h-mid {
   top: max(23%, calc(var(--st) + var(--my) + var(--mirror, 0px) + var(--top, 4em) + 7.6em));
-}
-.hud.split .h-radio {
-  width: 21em;
 }
 .hud.split .h-speed {
   bottom: calc(var(--sb) + 1em);
@@ -907,36 +860,6 @@
 .hud.touch .h-place small {
   font-size: max(1.02em, 13px);
 }
-/* the voice on the radio speaks from the top, between the plate and the map (--tlw, --trw and --sidey are measured in hud.js), in the middle if there is room */
-.hud.touch .h-radio {
-  left: max(calc(var(--sl) + var(--tlw, 20em) + 1.5em), calc(50% - 12.5em));
-  right: calc(var(--sr) + max(4.2em, 56px) + var(--trw, 6.5em) + 0.7em);
-  bottom: auto;
-  top: calc(var(--st) + var(--mirror, 0px) + 0.6em);
-  width: auto;
-  max-width: 25em;
-  min-height: 5em;
-  margin: 0 auto 0 0;
-  font-size: max(0.94em, 13px);
-  transform: translate3d(0, calc(-100% - 2em - var(--mirror, 0px)), 0);
-}
-.hud.touch .h-radio.on {
-  transform: none;
-}
-.hud.touch .h-face {
-  width: 5.2em;
-}
-/* where the top is taken (the lights, a goal, a clock) or too narrow, it speaks from the left, under the plate: what tells how the race stands is never under it, and neither is the road ahead */
-.hud.touch.side .h-radio {
-  left: calc(var(--sl) + var(--mx));
-  right: auto;
-  width: 19em;
-  max-width: 42%;
-  top: calc(var(--st) + var(--sidey, 6em) + 1.3em);
-}
-.hud.touch.side:not(.tall) .h-radio:not(.on) {
-  transform: translate3d(calc(-100% - 4em), 0, 0);
-}
 .hud.touch .h-mid {
   top: 30%;
   z-index: 1;
@@ -946,9 +869,6 @@
 }
 .hud.touch.busy:not(.tall) .h-mid {
   top: max(30%, calc(var(--st) + var(--mirror, 0px) + var(--top, 5.6em) + 1.2em));
-}
-.hud.touch.talk:not(.side):not(.tall) .h-mid {
-  top: max(30%, calc(var(--st) + var(--mirror, 0px) + var(--card, 5em) + 1.6em));
 }
 /* one above the other on an upright phone: half the height, and no wheel to leave room for */
 .hud.split.touch.tall .h-speed {
@@ -967,7 +887,7 @@
 .hud.split.touch.tall.busy .h-mid {
   top: calc(var(--st) + var(--top, 4em) + 10.2em);
 }
-/* --top and --card are measured too: how tall the things at the top are just now, and how tall the card */
+/* --top is measured in hud.js: how tall the things at the top are just now */
 .hud.touch.tall .h-place {
   font-size: 0.92em;
 }
@@ -1026,40 +946,20 @@
 .hud.touch.tall .h-speed b {
   font-size: 3.6em;
 }
-.hud.touch.tall.talk .h-mid {
-  top: 41%;
-}
-.hud.touch.tall.busy.talk .h-mid {
-  top: max(41%, calc(var(--st) + var(--top, 6.6em) + var(--card, 6em) + 10.2em + var(--row, 0em)));
-}
 .hud.touch.tall .h-top {
   top: calc(var(--st) + 8.8em + var(--row, 0em));
 }
-.hud.touch.tall:not(.talk) .h-mid {
+.hud.touch.tall .h-mid {
   top: 29%;
 }
-.hud.touch.tall .h-radio {
-  left: calc(var(--sl) + 0.8em);
-  right: auto;
-  width: calc(100% - var(--sl) - var(--sr) - 1.6em);
-  max-width: 32em;
-  margin: 0;
-  top: calc(var(--st) + 8.6em + var(--row, 0em));
-  font-size: 1em;
+
+.hud.touch .h-note {
+  font-size: max(1.06em, 13px);
 }
-.hud.touch.tall.busy .h-radio {
-  top: calc(var(--st) + var(--top, 6.6em) + 9.3em + var(--row, 0em));
-}
-/* after the flag the top belongs to the place and the time, and the thumbs and the egg have gone: whoever still speaks does it from the bottom */
-.hud.fin.touch .h-radio,
-.hud.fin.touch.tall.busy .h-radio,
-.hud.fin.solo.tall:not(.touch) .h-radio,
-.hud.fin.solo.tall.busy:not(.touch) .h-radio {
-  top: auto;
-  bottom: calc(var(--sb) + var(--my));
-}
-.hud.fin.touch .h-radio:not(.on) {
-  transform: translate3d(0, calc(100% + 2em), 0);
+.hud.tall .h-note,
+.hud.split .h-note {
+  left: 1em;
+  right: 1em;
 }
 
 /* lessons sit beside the thing they are about */
@@ -1231,7 +1131,7 @@
   gap: calc(0.42 * var(--u));
   background: var(--kaniki);
 } /* the first drive cannot be stopped, it is half a minute long: no button there that does nothing */
-.ui-huds:has(.hud.says) ~ .ui-touch .tc-pause {
+.ui-huds:has(.hud.opening) ~ .ui-touch .tc-pause {
   visibility: hidden;
 }
 .tc-pause::before {
@@ -1297,7 +1197,7 @@
   .h-tr,
   .h-speed,
   .h-egg,
-  .h-radio,
+  .h-note,
   .h-top {
     transition: opacity 0.15s;
   }

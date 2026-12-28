@@ -69,13 +69,12 @@ export default class Climb {
         f.used = 12;
         f.flare = 1;
         f.fresh = true;
-        this.race.radio('fire');
         this.race.huds[0]?.say('Warmer', { kind: 'gold' });
       }
     }
     if (p.warmth < 0.22 && !this.low_) {
       this.low_ = true;
-      this.race.radio('cold');
+      this.race.note('cold');
       this.race.app.audio?.play('cold');
     } else if (p.warmth > 0.45) this.low_ = false;
     if (p.warmth <= 0.002) {

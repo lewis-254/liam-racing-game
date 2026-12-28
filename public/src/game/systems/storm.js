@@ -224,10 +224,10 @@ export default class Storm {
     } else this.caught = Math.max(0, this.caught - dt * 1.5);
     if (gap < 55 && !this.near) {
       this.near = true;
-      this.race.radio('storm-near');
+      this.race.note('storm-near');
     } else if (gap > 170 && this.near) {
       this.near = false;
-      this.race.radio('storm-far');
+      this.race.note('storm-far');
     }
     for (const c of S.cars) if (!c.isPlayer) c.hurry = c.progress < this.front + 60 ? 1.12 : 1; // Baraka knows how to stay out of it
     this.drop(dt, S);

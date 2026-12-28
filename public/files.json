@@ -1,5 +1,5 @@
 {
- "version": "a045aacb00",
+ "version": "a9f7434ad7",
  "files": [
   "css/base.css",
   "css/film.css",
@@ -193,10 +193,10 @@
   "src/ui/screens/name.js",
   "src/ui/screens/pause.js",
   "src/ui/screens/results.js",
-  "src/ui/screens/scene.js",
   "src/ui/screens/settings.js",
   "src/ui/screens/setup.js",
   "src/ui/screens/shelf.js",
+  "src/ui/screens/story.js",
   "src/ui/screens/title.js",
   "src/ui/touch.js",
   "src/ui/ui.js",
