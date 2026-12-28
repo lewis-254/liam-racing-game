@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><title>ui lab</title>
+<style>@font-face{font-family:'Tac One';src:url(/fonts/tac-one-400.woff2) format('woff2')}@font-face{font-family:'Barlow Semi Condensed';font-weight:600;src:url(/fonts/barlow-semi-600.woff2) format('woff2')}body{margin:0;background:#777;overflow:hidden}canvas{display:block}</style>
+<script type="module">
+import { drawKanga, drawField, inks } from '/src/ui/kanga.js'; import { EMBLEMS } from '/src/ui/prints/emblems.js'; import { paint } from '/src/ui/prints/pen.js'; import { WORLDS } from '/src/world/info.js';
+const q = new URLSearchParams(location.search), ids = (q.get('w') || 'pwani,nyika,jiji,ziwa,moto,kilele,nyota,farasi').split(','), mode = q.get('mode') || 'kanga'; const cols = +(q.get('cols') || 3), gap = 10;
+const rows = Math.ceil(ids.length / cols), W = Math.floor((innerWidth - gap * (cols + 1)) / cols), H = Math.floor((innerHeight - gap * (rows + 1)) / rows), D = devicePixelRatio; const c = document.createElement('canvas'); c.width = innerWidth * D; c.height = innerHeight * D; c.style.cssText = 'width:100vw;height:100vh'; document.body.append(c); const x = c.getContext('2d'); await document.fonts.load('40px "Tac One"'); await document.fonts.load('600 40px "Barlow Semi Condensed"');
+const t0 = performance.now(); ids.forEach((id, i) => { x.save(); x.translate((gap + (i % cols) * (W + gap)) * D, (gap + Math.floor(i / cols) * (H + gap)) * D);
+  if (mode === 'kanga') drawKanga(x, W * D, H * D, id, { px: D }); else { drawField(x, 0, 0, W * D, H * D, id, 1.2 * D); const R = Math.min(W, H) * .46 * D; paint(x, EMBLEMS[WORLDS[id]?.emblem || 'egg'], inks(id), [R / 100, 0, 0, R / 100, W * D / 2, H * D / 2], 1.6 * D); }
+  x.restore(); }); window.__ms = performance.now() - t0; setTimeout(() => window.__ready = true, 60);
+</script>

@@ -1,0 +1,2 @@
+<!doctype html><meta charset="utf-8"><title>ui logo</title><style>body{margin:0;background:linear-gradient(90deg,#12B5AE 0 33%,#FFFDF6 33% 66%,#2A120C 66%);display:grid;place-items:center;height:100vh}svg{width:min(92vw,1000px);height:auto;max-height:94vh}</style>
+<script type="module">import { logoSvg } from '/src/ui/logo.js'; const k = new URLSearchParams(location.search).get('k') || 'full'; document.body.innerHTML = logoSvg(k); setTimeout(() => window.__ready = true, 100);</script>

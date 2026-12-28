@@ -1,0 +1,1322 @@
+/* The race display and the touch controls. Sized in em from one number on .hud, so half a screen gets a smaller copy of the same thing.
+   Everything here sits on a moving picture: small text on opaque tags, big numerals in chalk with a hard ink edge. */
+.hud {
+  position: absolute;
+  inset: 0;
+  font-size: 1rem;
+  pointer-events: none;
+  contain: layout style;
+  color: var(--chalk);
+  --mx: 1.5em;
+  --my: 1.25em;
+}
+.hud.split {
+  font-size: 0.84rem;
+}
+.hud.split.p0 {
+  right: 50%;
+}
+.hud.split.p1 {
+  left: 50%;
+}
+.hud.split.tall.p0 {
+  right: 0;
+  bottom: 50%;
+}
+.hud.split.tall.p1 {
+  left: 0;
+  top: 50%;
+}
+.hud.split.p1:not(.off) {
+  border-left: 3px solid var(--kaniki);
+  margin-left: -1.5px;
+}
+.hud.split.tall.p1:not(.off) {
+  border-left: 0;
+  border-top: 3px solid var(--kaniki);
+  margin-left: 0;
+}
+.h-tl,
+.h-tr,
+.h-speed,
+.h-egg,
+.h-radio,
+.h-top {
+  transition:
+    transform 0.34s var(--sweep),
+    opacity 0.2s;
+}
+.hud.off .h-tl,
+.hud.fin .h-tl {
+  transform: translateX(-120%);
+  opacity: 0;
+}
+.hud.off .h-tr,
+.hud.off .h-egg,
+.hud.off .h-speed,
+.hud.fin .h-tr,
+.hud.fin .h-egg,
+.hud.fin .h-speed {
+  transform: translateX(140%);
+  opacity: 0;
+}
+.hud.off .h-mid,
+.hud.off .h-top,
+.hud.off .h-radio,
+.hud.off .h-end,
+.hud.fin .h-mid,
+.hud.fin .h-top {
+  opacity: 0;
+}
+.hud.off .h-coach,
+.hud.off .h-ring {
+  visibility: hidden;
+}
+
+.h-tl {
+  position: absolute;
+  left: calc(var(--sl) + var(--mx));
+  top: calc(var(--st) + var(--my));
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85em;
+}
+.h-place {
+  width: 6.1em;
+  height: 4.9em;
+  transform: rotate(-2.5deg);
+  will-change: transform;
+  font-family: var(--display);
+  line-height: 1;
+  border-width: 0.26em;
+  border-radius: 0.55em;
+}
+.h-place::before,
+.h-place::after {
+  top: 0.62em;
+}
+.h-place b {
+  position: absolute;
+  right: 48%;
+  bottom: 0.06em;
+  font-size: 4.1em;
+  font-weight: 400;
+}
+.h-place sup {
+  position: absolute;
+  left: 55%;
+  top: 0.5em;
+  font-size: 1.45em;
+}
+.h-place small {
+  position: absolute;
+  left: 55%;
+  bottom: 0.62em;
+  font: 700 1.02em/1 var(--text);
+  white-space: nowrap;
+}
+.h-place.first {
+  background: var(--yolk);
+}
+.h-place.gain {
+  background: var(--yolk);
+}
+.h-place.lost {
+  background: var(--red);
+  color: var(--chalk);
+}
+.h-line {
+  display: flex;
+  align-items: stretch;
+  font-size: 1.12em;
+  line-height: 1;
+}
+.h-line > * {
+  padding: 0.34em 0.6em 0.36em;
+}
+.h-lap {
+  background: var(--kaniki);
+  font-weight: 700;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+}
+.h-time {
+  background: var(--chalk);
+  color: var(--kaniki);
+  min-width: 4.5em;
+  text-align: right;
+  font-size: 1.12em;
+  padding: 0.25em 0.55em 0.27em !important;
+}
+.h-delta {
+  background: var(--red);
+  margin-left: 0.28em;
+  font-size: 1.12em;
+  padding: 0.25em 0.55em 0.27em !important;
+}
+.h-delta.up {
+  background: var(--leaf);
+}
+.h-score {
+  background: var(--chalk);
+  color: var(--kaniki);
+  font-size: 1.7em;
+  padding: 0.12em 0.5em 0.14em !important;
+}
+.h-best,
+.h-near {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  margin-top: 0.32em;
+  padding: 0.28em 0.6em 0.32em;
+  background: var(--kaniki);
+  font: 600 0.98em/1.1 var(--text);
+}
+.h-near b {
+  color: var(--yolk);
+  font-size: 1.1em;
+}
+.h-near .tooth {
+  width: 0.72em;
+  height: 0.72em;
+  color: var(--yolk);
+}
+.h-near .tooth:nth-child(2),
+.h-near.behind .tooth:nth-child(1) {
+  display: none;
+}
+.h-near.behind .tooth:nth-child(2) {
+  display: block;
+  color: var(--chalk);
+}
+.h-near.behind b {
+  color: var(--chalk);
+}
+.h-near.tow {
+  background: var(--yolk);
+  color: var(--kaniki);
+}
+.h-near.tow b,
+.h-near.tow .tooth {
+  color: inherit;
+}
+.h-goals {
+  display: flex;
+  gap: 0.3em;
+  margin-top: 0.34em;
+}
+.h-goals > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38em;
+  padding: 0.2em 0.55em 0.2em 0.4em;
+  background: var(--kaniki);
+  font-size: 0.98em;
+}
+.h-goals .feather {
+  height: 1.3em;
+  width: auto;
+}
+.h-goals em {
+  display: none;
+  font-style: normal;
+  font-weight: 600;
+}
+.h-goals .plain {
+  display: none;
+}
+.h-goals > .got {
+  padding: 0;
+  background: none;
+}
+.h-goals .got .feather {
+  height: 1.9em;
+}
+.h-goals .new em {
+  display: inline;
+}
+.h-unit {
+  font-weight: 600;
+  white-space: nowrap;
+  margin-left: -0.1em;
+}
+.h-goals .got .h-unit,
+.h-goals.told .h-unit {
+  display: none;
+}
+.h-goals > .new {
+  padding: 0.2em 0.7em 0.2em 0.5em;
+  background: var(--yolk);
+  color: var(--kaniki);
+}
+.h-goals.told {
+  flex-direction: column;
+  align-items: flex-start;
+}
+.h-goals.told em {
+  display: inline;
+}
+.h-goals.told > .got:not(.new) {
+  padding: 0.2em 0.55em 0.2em 0.4em;
+  background: var(--kaniki);
+}
+.h-goals.told .plain {
+  display: inline-flex;
+}
+.h-goals.told .feather {
+  width: 0.82em;
+}
+.h-goals .parcel {
+  width: 1.7em;
+  height: 1.7em;
+}
+.h-goals .got .parcel {
+  width: 2em;
+  height: 2em;
+}
+.h-lives {
+  display: flex;
+  gap: 0.3em;
+  margin-top: 0.4em;
+  transform-origin: 0 50%;
+}
+.h-life {
+  width: 2em;
+}
+.h-life.gone {
+  opacity: 0.35;
+  filter: grayscale(1);
+}
+
+.h-tr {
+  position: absolute;
+  right: calc(var(--sr) + var(--mx));
+  top: calc(var(--st) + var(--my));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+.h-map {
+  width: 9.4em;
+  height: 9.4em;
+  display: block;
+}
+.h-coins {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.2em 0.6em 0.22em 0.35em;
+  background: var(--kaniki);
+  font-size: 1.12em;
+  line-height: 1;
+  transform-origin: 100% 50%;
+}
+.h-coins .coin {
+  width: 1.2em;
+  height: 1.2em;
+  vertical-align: 0;
+}
+
+.h-egg {
+  position: absolute;
+  right: calc(var(--sr) + 0.7em);
+  bottom: calc(var(--sb) + 0.5em);
+  width: 11em;
+  height: 11em;
+}
+.h-egg canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.h-egg.full canvas {
+  animation: tremble 0.16s linear infinite;
+}
+@keyframes tremble {
+  0% {
+    transform: translate(0.05em, 0) rotate(-1.4deg);
+  }
+  25% {
+    transform: translate(-0.05em, 0.04em) rotate(1deg);
+  }
+  50% {
+    transform: translate(0.03em, -0.05em) rotate(1.5deg);
+  }
+  75% {
+    transform: translate(-0.04em, 0.02em) rotate(-1deg);
+  }
+  100% {
+    transform: translate(0.05em, 0) rotate(-1.4deg);
+  }
+}
+.h-key {
+  position: absolute;
+  right: 88%;
+  bottom: 40%;
+  white-space: nowrap;
+  font: 700 1.05em/1 var(--text);
+  padding: 0.42em 0.7em 0.46em;
+  color: var(--kaniki);
+  background: var(--chalk);
+  border: 0.16em solid var(--kaniki);
+  border-bottom-width: 0.34em;
+  animation: keyed 0.7s ease-in-out infinite alternate;
+}
+@keyframes keyed {
+  to {
+    transform: translateY(0.18em);
+  }
+}
+.h-speed {
+  position: absolute;
+  right: calc(var(--sr) + 11.6em);
+  bottom: calc(var(--sb) + 1.35em);
+  display: flex;
+  align-items: baseline;
+  gap: 0.3em;
+  line-height: 0.8;
+  -webkit-text-stroke: 0.14em var(--kaniki);
+  paint-order: stroke fill;
+}
+.h-speed b {
+  font-size: 5.2em;
+  -webkit-text-stroke-width: 0.1em;
+  min-width: 1.5em;
+  text-align: right;
+  contain: content;
+  padding: 0.06em 0.06em 0.06em 0;
+}
+.h-speed small {
+  font: 800 1.2em/1 var(--text);
+  -webkit-text-stroke-width: 0.24em;
+}
+
+.h-top {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--st) + var(--my) + var(--mirror, 0px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45em;
+}
+.h-obj {
+  background: var(--kaniki);
+  color: var(--chalk);
+  font: 700 1.3em/1.1 var(--text);
+  padding: 0.42em 0.95em 0.46em;
+  text-align: center;
+  max-width: 24em;
+  animation: strip-in 0.3s var(--snap);
+}
+.h-clock {
+  font-size: 2.5em;
+  line-height: 1;
+  min-width: 3.4em;
+  text-align: center;
+  padding: 0.1em 0.55em 0.12em;
+  border-width: 0.08em;
+  border-radius: 0.16em;
+}
+.h-clock::before,
+.h-clock::after {
+  width: 0.15em;
+  height: 0.15em;
+  margin-top: -0.075em;
+}
+.h-clock::before {
+  left: 0.14em;
+}
+.h-clock::after {
+  right: 0.14em;
+}
+.h-clock.bad {
+  background: var(--red);
+  color: var(--chalk);
+  animation: throb 0.5s ease-in-out infinite alternate;
+}
+@keyframes throb {
+  to {
+    transform: scale(1.07);
+  }
+}
+.h-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  background: var(--kaniki);
+  padding: 0.4em 0.9em 0.42em;
+  font: 700 1.08em/1.1 var(--text);
+}
+.h-beads {
+  display: flex;
+  gap: 0.16em;
+  position: relative;
+}
+.h-beads::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 2px;
+  margin-top: -1px;
+  background: #57539f;
+}
+.h-beads i {
+  position: relative;
+  width: 0.86em;
+  height: 0.86em;
+  border-radius: 50%;
+  background: #2b2870;
+}
+.h-beads i.on {
+  background: var(--yolk);
+}
+.h-bar.bad {
+  background: var(--red);
+}
+.h-bar.bad .h-beads i {
+  background: #8e100c;
+}
+.h-bar.bad .h-beads i.on {
+  background: var(--chalk);
+}
+.h-lights {
+  display: flex;
+  gap: 0.9em;
+  padding: 0.8em 1.1em;
+  background: var(--kaniki);
+  margin-top: 0.4em;
+  animation: from-above 0.3s var(--sweep);
+  --hem: 0rem;
+}
+.h-lights i {
+  width: 4.4em;
+  height: 4.4em;
+  border-radius: 50%;
+  background: #2b2870;
+  transition: background-color 0.05s;
+}
+.h-lights i.on {
+  background: var(--yolk);
+}
+.h-lights.go i {
+  background: #20c98a;
+}
+.h-lights.gone {
+  transform: translateY(-14em);
+  transition: transform 0.24s ease-in;
+}
+
+.h-mid {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 23%;
+  height: 0;
+}
+.h-say {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  text-align: center;
+  font-family: var(--display);
+  line-height: 1;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+.h-say span {
+  position: relative;
+  display: inline-block;
+  -webkit-text-stroke: 0.17em var(--kaniki);
+  paint-order: stroke fill;
+}
+.h-say span::before {
+  content: attr(data-t);
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  color: var(--red);
+  -webkit-text-stroke-color: var(--red);
+  transform: translate(0.07em, 0.085em);
+}
+.h-say {
+  isolation: isolate;
+}
+.k-gold span::before {
+  color: var(--chalk);
+  -webkit-text-stroke-color: var(--chalk);
+}
+.k-near span::before,
+.k-note span::before {
+  content: none;
+}
+.h-say i {
+  font-style: normal;
+  font-size: 0.7em;
+  -webkit-text-stroke: 0.2em var(--kaniki);
+  paint-order: stroke fill;
+}
+.k-big {
+  font-size: 5.4em;
+}
+.k-gold {
+  font-size: 3.6em;
+  color: var(--yolk);
+}
+.k-good {
+  font-size: 2.9em;
+}
+.k-bad {
+  font-size: 3.2em;
+  color: #ff8e7e;
+}
+.k-near {
+  font-size: 1.9em;
+}
+.k-note {
+  font: 700 1.3em/1 var(--text);
+}
+.k-note span {
+  -webkit-text-stroke: 0;
+  background: var(--kaniki);
+  padding: 0.42em 0.9em 0.46em;
+}
+.h-wrong {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: -3.1em;
+  translate: -50% 0;
+  background: var(--red);
+  color: var(--chalk);
+  font: 400 2.3em/1 var(--display);
+  padding: 0.4em 1.1em 0.34em;
+  white-space: nowrap;
+  animation: throb 0.4s ease-in-out infinite alternate;
+}
+
+.h-radio {
+  position: absolute;
+  left: calc(var(--sl) + var(--mx));
+  bottom: calc(var(--sb) + var(--my));
+  width: 26em;
+  min-height: 6.6em;
+  display: flex;
+  align-items: stretch;
+  background: var(--kaniki);
+  transform: translate3d(calc(-100% - 4em), 0, 0);
+  visibility: hidden;
+  transition:
+    transform 0.3s var(--sweep),
+    visibility 0s 0.3s;
+}
+.h-radio.on {
+  transform: none;
+  visibility: visible;
+  transition:
+    transform 0.34s var(--sweep),
+    visibility 0s;
+}
+.h-face {
+  flex: none;
+  width: 6.6em;
+  background: var(--who);
+  overflow: hidden;
+  position: relative;
+}
+.h-face img {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 100%;
+}
+.h-radio p {
+  padding: 0.72em 1em 0.75em 0.95em;
+  font-weight: 600;
+  line-height: 1.27;
+  align-self: center;
+}
+.h-who {
+  display: block;
+  font: 400 1.12em/1 var(--display);
+  color: var(--yolk);
+  margin-bottom: 0.3em;
+}
+.h-who.fm {
+  font-family: var(--bus);
+  font-size: 1.02em;
+  color: #20e3a2;
+}
+.h-words i {
+  font-style: normal;
+  opacity: 0;
+}
+.h-words i.on {
+  opacity: 1;
+}
+
+.h-coach {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--sb) + 1em);
+  margin: 0 auto;
+  width: max-content;
+  max-width: 92%;
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  padding: 0.42em 1em 0.46em;
+  background: var(--kaniki);
+  font: 700 1.36em/1.1 var(--text);
+  opacity: 0;
+  transition: opacity 0.16s;
+}
+.h-coach.on {
+  opacity: 1;
+}
+.h-coach.got {
+  background: var(--yolk);
+  color: var(--kaniki);
+}
+.h-caps {
+  display: flex;
+  gap: 0.3em;
+  margin-left: -0.3em;
+}
+.h-caps:empty {
+  display: none;
+}
+.h-caps kbd {
+  font: 700 1em/1 var(--text);
+  padding: 0.4em 0.6em 0.42em;
+  min-width: 1.85em;
+  text-align: center;
+  color: var(--kaniki);
+  background: var(--chalk);
+  border-bottom: 0.2em solid #a9a4d6;
+}
+.h-coach.got kbd {
+  border-color: var(--kaniki);
+}
+.h-ring {
+  position: absolute;
+  width: 11em;
+  height: 11em;
+  right: calc(var(--sr) + 0.7em);
+  bottom: calc(var(--sb) + 0.5em);
+  border: 0.4em solid var(--chalk);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 0.16em var(--kaniki),
+    inset 0 0 0 0.16em var(--kaniki);
+  animation: ask 1.1s ease-out infinite;
+}
+@keyframes ask {
+  from {
+    transform: scale(0.78);
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.05);
+    opacity: 0;
+  }
+}
+@media (max-aspect-ratio: 3/2) {
+  .hud:not(.touch) .h-coach {
+    left: calc(var(--sl) + var(--mx));
+    right: auto;
+    margin: 0;
+    bottom: calc(var(--sb) + var(--my) + 5.6em);
+  }
+}
+
+.h-end {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 17%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9em;
+  animation: stamp 0.4s var(--sweep) both;
+}
+.h-end .h-place {
+  font-size: 2.2em;
+}
+.h-end .h-place::before,
+.h-end .h-place::after {
+  top: 50%;
+}
+.h-end .h-place b {
+  bottom: -0.02em;
+  right: 42%;
+}
+.h-end .h-place sup {
+  left: 60%;
+  font-size: 1.6em;
+}
+.h-endtime {
+  font-size: 3em;
+  line-height: 1;
+  -webkit-text-stroke: 0.16em var(--kaniki);
+  paint-order: stroke fill;
+}
+.h-end .h-say {
+  position: static;
+  opacity: 1;
+}
+@keyframes stamp {
+  from {
+    transform: scale(2.2) rotate(-9deg);
+    opacity: 0;
+  }
+  55% {
+    transform: scale(0.93) rotate(2deg);
+    opacity: 1;
+  }
+}
+
+/* no race, no clock: the prologue, and the road above the summit */
+.hud.free .h-tl,
+.hud.free .h-map {
+  display: none;
+}
+/* a tall window without touch: the radio goes up, out of the way of the egg */
+.hud.solo.tall:not(.touch) .h-radio {
+  left: calc(var(--sl) + 0.8em);
+  right: calc(var(--sr) + 0.8em);
+  bottom: auto;
+  width: auto;
+  top: calc(var(--st) + 13.8em);
+}
+.hud.solo.tall:not(.touch) .h-top {
+  top: calc(var(--st) + 13.6em);
+}
+.hud.solo.tall.busy:not(.touch) .h-radio {
+  top: calc(var(--st) + var(--top, 6.9em) + 14.1em);
+}
+.hud.solo.tall:not(.touch).talk .h-mid,
+.hud.solo.tall:not(.touch).busy .h-mid {
+  top: 41%;
+}
+.hud.solo.tall:not(.touch) .h-coach {
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+  bottom: calc(var(--sb) + 12.6em);
+}
+/* halves of a screen are narrow: what hangs from the middle of the top hangs below the plate and the clock, and what is called out comes below that */
+.hud.split .h-top {
+  top: calc(var(--st) + var(--my) + var(--mirror, 0px) + 6.2em);
+}
+.hud.split.busy .h-mid,
+.hud.split.touch.busy:not(.tall) .h-mid {
+  top: max(23%, calc(var(--st) + var(--my) + var(--mirror, 0px) + var(--top, 4em) + 7.6em));
+}
+.hud.split .h-radio {
+  width: 21em;
+}
+.hud.split .h-speed {
+  bottom: calc(var(--sb) + 1em);
+}
+.hud.split .h-key {
+  bottom: 56%;
+}
+.hud.split .h-lights {
+  margin-top: 0;
+  padding: 0.6em 0.9em;
+  gap: 0.7em;
+}
+.hud.split .h-lights i {
+  width: 3.2em;
+  height: 3.2em;
+}
+
+/* ---- with thumbs on the glass. --u is one rem, but a thumb does not grow with the screen: on a tablet everything within its reach stays about as large as on a big phone ---- */
+.ui {
+  --u: min(1rem, 19px);
+  --drift-x: calc(var(--sr) + calc(4.7 * var(--u)));
+  --drift-y: calc(var(--sb) + calc(4.7 * var(--u)));
+  --egg-x: calc(var(--sr) + calc(5.5 * var(--u)));
+  --egg-y: calc(var(--sb) + calc(13.4 * var(--u)));
+}
+.hud.touch {
+  font-size: var(--u);
+  --mx: 0.8em;
+  --my: 0.7em;
+}
+.hud.touch .h-egg {
+  right: calc(var(--egg-x) - 5em);
+  bottom: calc(var(--egg-y) - 5em);
+  width: 10em;
+  height: 10em;
+}
+.hud.touch .h-key {
+  display: none;
+}
+.hud.touch .h-tr {
+  flex-direction: row-reverse;
+  right: calc(var(--sr) + max(4.2em, 56px));
+  gap: 0.5em;
+}
+.hud.touch .h-map {
+  width: 6.5em;
+  height: 6.5em;
+}
+/* the purse hangs under the pause button, and the speed sits at the bottom beside the brake: on a short screen the egg reaches up to where it used to be */
+.hud.touch .h-coins {
+  position: absolute;
+  right: calc(calc(0.9 * var(--u)) - max(calc(4.2 * var(--u)), 56px));
+  top: calc(max(calc(3.2 * var(--u)), 44px) + calc(0.3 * var(--u)));
+  margin: 0;
+  padding-right: 0;
+  background: none;
+  -webkit-text-stroke: 0.24em var(--kaniki);
+  paint-order: stroke fill;
+}
+.hud.touch .h-speed {
+  right: calc(var(--drift-x) + calc(10.6 * var(--u)));
+  top: auto;
+  bottom: calc(var(--sb) + calc(1.3 * var(--u)));
+}
+.hud.touch .h-speed b {
+  font-size: 3em;
+}
+.hud.touch .h-speed small {
+  font-size: max(1em, 13px);
+}
+.hud.touch .h-goals > span,
+.hud.touch .h-near,
+.hud.touch .h-best {
+  font-size: max(0.98em, 13px);
+}
+.hud.touch .h-place small {
+  font-size: max(1.02em, 13px);
+}
+/* the voice on the radio speaks from the top, between the plate and the map (--tlw, --trw and --sidey are measured in hud.js), in the middle if there is room */
+.hud.touch .h-radio {
+  left: max(calc(var(--sl) + var(--tlw, 20em) + 1.5em), calc(50% - 12.5em));
+  right: calc(var(--sr) + max(4.2em, 56px) + var(--trw, 6.5em) + 0.7em);
+  bottom: auto;
+  top: calc(var(--st) + var(--mirror, 0px) + 0.6em);
+  width: auto;
+  max-width: 25em;
+  min-height: 5em;
+  margin: 0 auto 0 0;
+  font-size: max(0.94em, 13px);
+  transform: translate3d(0, calc(-100% - 2em - var(--mirror, 0px)), 0);
+}
+.hud.touch .h-radio.on {
+  transform: none;
+}
+.hud.touch .h-face {
+  width: 5.2em;
+}
+/* where the top is taken (the lights, a goal, a clock) or too narrow, it speaks from the left, under the plate: what tells how the race stands is never under it, and neither is the road ahead */
+.hud.touch.side .h-radio {
+  left: calc(var(--sl) + var(--mx));
+  right: auto;
+  width: 19em;
+  max-width: 42%;
+  top: calc(var(--st) + var(--sidey, 6em) + 1.3em);
+}
+.hud.touch.side:not(.tall) .h-radio:not(.on) {
+  transform: translate3d(calc(-100% - 4em), 0, 0);
+}
+.hud.touch .h-mid {
+  top: 30%;
+  z-index: 1;
+}
+.hud.touch .k-big {
+  font-size: 4.2em;
+}
+.hud.touch.busy:not(.tall) .h-mid {
+  top: max(30%, calc(var(--st) + var(--mirror, 0px) + var(--top, 5.6em) + 1.2em));
+}
+.hud.touch.talk:not(.side):not(.tall) .h-mid {
+  top: max(30%, calc(var(--st) + var(--mirror, 0px) + var(--card, 5em) + 1.6em));
+}
+/* one above the other on an upright phone: half the height, and no wheel to leave room for */
+.hud.split.touch.tall .h-speed {
+  bottom: calc(var(--sb) + 1.2em);
+}
+.hud.split.touch.tall .h-egg {
+  bottom: calc(var(--sb) + 0.8em);
+}
+.hud.split.touch.tall .h-lights i {
+  width: 2.6em;
+  height: 2.6em;
+}
+.hud.split.touch.tall .h-top {
+  top: calc(var(--st) + 8.2em);
+}
+.hud.split.touch.tall.busy .h-mid {
+  top: calc(var(--st) + var(--top, 4em) + 10.2em);
+}
+/* --top and --card are measured too: how tall the things at the top are just now, and how tall the card */
+.hud.touch.tall .h-place {
+  font-size: 0.92em;
+}
+.hud.touch.tall .h-race {
+  position: static;
+}
+.hud.touch.tall .h-line {
+  flex-direction: column;
+  align-items: stretch;
+}
+.hud.touch.tall .h-delta {
+  margin: 0.2em 0 0;
+  text-align: right;
+}
+.hud.touch.tall .h-near {
+  position: absolute;
+  left: 0;
+  top: 5.5em;
+  margin: 0;
+  white-space: nowrap;
+}
+.hud.touch.tall .h-goals {
+  position: absolute;
+  left: 0;
+  top: 7.6em;
+  margin: 0;
+  white-space: nowrap;
+}
+.hud.touch.tall .h-near[hidden] + .h-goals {
+  top: 5.5em;
+}
+.hud.touch.tall.goals {
+  --row: 2.1em;
+}
+.hud.touch.tall .h-map {
+  width: 5.4em;
+}
+.hud.touch.tall .h-tr {
+  right: calc(var(--sr) + 4em);
+}
+.hud.touch.tall .h-coins {
+  position: absolute;
+  right: -2.9em;
+  top: 4.85em;
+  margin: 0;
+  background: none;
+  -webkit-text-stroke: 0.24em var(--kaniki);
+  paint-order: stroke fill;
+}
+.hud.touch.tall .h-speed {
+  right: auto;
+  left: calc(var(--sl) + 1.1em);
+  top: auto;
+  bottom: calc(var(--sb) + 9em);
+}
+.hud.touch.tall .h-speed b {
+  font-size: 3.6em;
+}
+.hud.touch.tall.talk .h-mid {
+  top: 41%;
+}
+.hud.touch.tall.busy.talk .h-mid {
+  top: max(41%, calc(var(--st) + var(--top, 6.6em) + var(--card, 6em) + 10.2em + var(--row, 0em)));
+}
+.hud.touch.tall .h-top {
+  top: calc(var(--st) + 8.8em + var(--row, 0em));
+}
+.hud.touch.tall:not(.talk) .h-mid {
+  top: 29%;
+}
+.hud.touch.tall .h-radio {
+  left: calc(var(--sl) + 0.8em);
+  right: auto;
+  width: calc(100% - var(--sl) - var(--sr) - 1.6em);
+  max-width: 32em;
+  margin: 0;
+  top: calc(var(--st) + 8.6em + var(--row, 0em));
+  font-size: 1em;
+}
+.hud.touch.tall.busy .h-radio {
+  top: calc(var(--st) + var(--top, 6.6em) + 9.3em + var(--row, 0em));
+}
+/* after the flag the top belongs to the place and the time, and the thumbs and the egg have gone: whoever still speaks does it from the bottom */
+.hud.fin.touch .h-radio,
+.hud.fin.touch.tall.busy .h-radio,
+.hud.fin.solo.tall:not(.touch) .h-radio,
+.hud.fin.solo.tall.busy:not(.touch) .h-radio {
+  top: auto;
+  bottom: calc(var(--sb) + var(--my));
+}
+.hud.fin.touch .h-radio:not(.on) {
+  transform: translate3d(0, calc(100% + 2em), 0);
+}
+
+/* lessons sit beside the thing they are about */
+.hud.touch .h-coach {
+  left: auto;
+  right: calc(var(--drift-x) + calc(4.5 * var(--u)));
+  bottom: calc(var(--drift-y) + calc(1.7 * var(--u)));
+  margin: 0;
+  font-size: 1.2em;
+}
+.hud.touch .h-coach.boost,
+.hud.touch .h-coach.gas {
+  right: calc(var(--egg-x) + calc(4.7 * var(--u)));
+  bottom: calc(var(--egg-y) - calc(1.1 * var(--u)));
+}
+.hud.touch .h-coach.steer {
+  left: calc(var(--sl) + calc(1.7 * var(--u)));
+  right: auto;
+  bottom: calc(var(--sb) + calc(7.1 * var(--u)));
+}
+.hud.touch .h-ring {
+  right: calc(var(--egg-x) - 5em);
+  bottom: calc(var(--egg-y) - 5em);
+  width: 10em;
+  height: 10em;
+}
+.hud.touch .h-ring.drift {
+  right: calc(var(--drift-x) - 5em);
+  bottom: calc(var(--drift-y) - 5em);
+}
+.hud.touch.tall .h-coach.steer,
+.hud.touch.tall .h-coach.drift {
+  left: calc(var(--sl) + 1.1em);
+  right: auto;
+  bottom: calc(var(--sb) + calc(8.7 * var(--u)));
+}
+.hud.touch.tall.lesson .h-speed {
+  opacity: 0;
+}
+.hud.touch.tall .h-end .k-big {
+  font-size: 3.5em;
+}
+.tc-steer.show:not(.on) {
+  opacity: 1;
+}
+.tc-steer.show:not(.on) .tc-knob {
+  animation: rock 1.9s ease-in-out infinite;
+}
+@keyframes rock {
+  0%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: translate3d(calc(-3.2 * var(--u)), 0, 0) rotate(-80deg);
+  }
+  75% {
+    transform: translate3d(calc(3.2 * var(--u)), 0, 0) rotate(80deg);
+  }
+}
+
+.tc {
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+  touch-action: none;
+}
+.tc-steer {
+  position: absolute;
+  left: calc(var(--sl) + calc(1.7 * var(--u)));
+  bottom: calc(var(--sb) + calc(2.3 * var(--u)));
+  width: calc(12 * var(--u));
+  height: calc(4 * var(--u));
+  will-change: transform;
+}
+.tc-lane {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: calc(2.5 * var(--u));
+  margin-top: calc(-1.25 * var(--u));
+  background: var(--kaniki);
+  clip-path: polygon(0 50%, 5% 0, 95% 0, 100% 50%, 95% 100%, 5% 100%);
+}
+.tc-lane i {
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  top: 50%;
+  height: calc(0.22 * var(--u));
+  margin-top: calc(-0.11 * var(--u));
+  background: repeating-linear-gradient(90deg, var(--chalk) 0 calc(0.7 * var(--u)), transparent calc(0.7 * var(--u)) calc(1.15 * var(--u)));
+}
+.tc-knob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(4.4 * var(--u));
+  height: calc(4.4 * var(--u));
+  margin: calc(-2.2 * var(--u));
+  will-change: transform;
+}
+.tc-knob svg {
+  width: 100%;
+  height: 100%;
+}
+.tc-steer:not(.on) {
+  opacity: 0.82;
+  transition: transform 0.2s var(--sweep);
+}
+.tc-steer:not(.on) .tc-knob {
+  transition: transform 0.16s ease-out;
+}
+.tc-b {
+  position: absolute;
+  border-radius: 50%;
+  transition: transform 0.08s;
+}
+.tc-b svg {
+  width: 100%;
+  height: 100%;
+}
+.tc-b.on {
+  transform: scale(0.9);
+}
+.tc-b.on svg {
+  filter: invert(1) hue-rotate(180deg);
+}
+.tc-drift {
+  width: calc(8 * var(--u));
+  height: calc(8 * var(--u));
+  right: calc(var(--drift-x) - calc(4 * var(--u)));
+  bottom: calc(var(--drift-y) - calc(4 * var(--u)));
+}
+.tc-drift b {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 15%;
+  text-align: center;
+  font: 400 calc(1.12 * var(--u))/1 var(--display);
+  display: none;
+}
+.tc-boost {
+  width: calc(8 * var(--u));
+  height: calc(8 * var(--u));
+  right: calc(var(--egg-x) - calc(4 * var(--u)));
+  bottom: calc(var(--egg-y) - calc(4 * var(--u)));
+}
+.tc-boost.on {
+  transform: none;
+}
+.tc-brake {
+  width: calc(4.6 * var(--u));
+  height: calc(4.6 * var(--u));
+  right: calc(var(--drift-x) + calc(5.2 * var(--u)));
+  bottom: calc(var(--sb) + calc(1.4 * var(--u)));
+}
+.tc-pause {
+  position: absolute;
+  right: calc(var(--sr) + calc(0.6 * var(--u)));
+  top: calc(var(--st) + calc(0.6 * var(--u)));
+  width: max(calc(3.2 * var(--u)), 44px);
+  height: max(calc(3.2 * var(--u)), 44px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(0.42 * var(--u));
+  background: var(--kaniki);
+} /* the first drive cannot be stopped, it is half a minute long: no button there that does nothing */
+.ui-huds:has(.hud.says) ~ .ui-touch .tc-pause {
+  visibility: hidden;
+}
+.tc-pause::before {
+  content: '';
+  position: absolute;
+  inset: calc(-0.6 * var(--u));
+}
+.tc-pause i {
+  width: calc(0.48 * var(--u));
+  height: calc(1.3 * var(--u));
+  background: var(--chalk);
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .h-lights {
+    padding: 0.6em 0.9em;
+  }
+  .h-lights i {
+    width: 3.3em;
+    height: 3.3em;
+  }
+  .hud .h-mid {
+    top: 31%;
+  }
+  .k-big {
+    font-size: 4.2em;
+  }
+  .hud.solo .h-end {
+    top: 7%;
+    gap: 0.5em;
+  }
+  .hud.solo .h-end .h-place {
+    font-size: 1.8em;
+  }
+  .hud.solo .h-endtime {
+    font-size: 2.6em;
+  }
+}
+/* photo mode is the game's own overlay; it borrows our buttons */
+.photo {
+  pointer-events: auto;
+}
+.photo .b {
+  background: var(--kaniki);
+  color: var(--chalk);
+  font-size: 1.4rem;
+}
+.photo .b::after {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .h-egg.full canvas,
+  .h-key,
+  .h-clock.bad,
+  .h-wrong,
+  .h-ring,
+  .tc-steer.show:not(.on) .tc-knob {
+    animation: none;
+  }
+  .h-end {
+    animation: calm 0.15s both;
+  }
+  .h-tl,
+  .h-tr,
+  .h-speed,
+  .h-egg,
+  .h-radio,
+  .h-top {
+    transition: opacity 0.15s;
+  }
+}
+@media (orientation: portrait) {
+  .tc-steer {
+    left: calc(var(--sl) + calc(1 * var(--u)));
+    width: calc(9 * var(--u));
+    bottom: calc(var(--sb) + calc(2.6 * var(--u)));
+  }
+  .tc-brake {
+    width: calc(4.3 * var(--u));
+    height: calc(4.3 * var(--u));
+    right: calc(var(--drift-x) + calc(4.75 * var(--u)));
+    bottom: calc(var(--sb) + calc(1.1 * var(--u)));
+  }
+}
+
+/* with the mirror and a bar at the top, what is called out goes below them */
+.hud.solo.busy:not(.touch):not(.tall) .h-mid {
+  top: max(23%, calc(var(--st) + var(--mirror, 0px) + var(--top, 5.6em) + 1.2em));
+}

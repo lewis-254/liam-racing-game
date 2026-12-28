@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><title>harness smoke</title><script type="importmap">{"imports":{"three":"/vendor/three.min.js"}}</script>
+<script type="module">
+import { harness } from './harness.js'; const h = await harness(); const T = h.THREE;
+const m = new T.Mesh(new T.BoxGeometry(2, 1, 4.4), new T.MeshPhysicalMaterial({ color: '#e01b1b', roughness: .35, metalness: .2, clearcoat: 1, clearcoatRoughness: .05 })); m.position.y = .7; m.castShadow = true; h.scene.add(m);
+for (let i = 0; i < 40; i++) { const b = new T.Mesh(new T.ConeGeometry(4, 14, 8), new T.MeshStandardMaterial({ color: '#3f7a45' })); const a = i / 40 * 6.283; b.position.set(Math.sin(a) * (60 + i * 9), 7, Math.cos(a) * (60 + i * 9)); h.scene.add(b); }
+h.start();
+</script>

@@ -1,0 +1,138 @@
+// MENU, first light. C major, 84, patient. A kalimba whispers the motif to nobody in particular; a guitar and a flute wake up beside it.
+// It asks and never answers: no phrase comes home, because the egg has not hatched yet.
+export default {
+  id: 'menu',
+  title: 'First Light',
+  key: 'c major',
+  bar: 2.86,
+  steps: 16,
+  beats: 4,
+  form: [
+    ['A', 8],
+    ['B', 8],
+    ['C', 8],
+  ],
+  lufs: -16,
+  core: ['bed', 'main', 'tune'],
+  first: ['bed', 'main'],
+  layers: { bed: 0, main: 0, tune: 0.2 },
+  chords: {
+    A: 'Cadd9 | Am7 | Fmaj9 | Gsus4 | Cadd9 | Am7 | Fmaj9 | G',
+    B: 'Am7 | Em7 | Fmaj7 | C/E | Dm7 | C/E | Fadd9 | Gsus4 G',
+    C: 'Am7 | D/F# | Fmaj9 | Em7 | Dm7 | G7sus4 | Cadd9 | Gsus4',
+  },
+  stems: {
+    bed: {
+      fx: { place: 'lake', eq: [['hp', 40, 0.7]], limit: -9, mono: 200, width: 0.85 },
+      parts: [
+        {
+          name: 'dawn pad',
+          inst: 'pad',
+          lu: -23.5,
+          rev: 0.4,
+          pad: true,
+          tie: true,
+          voice: { lo: 48, hi: 67, n: 4 },
+          o: { bright: 0.3, att: 0.7, rel: 1.4 },
+        },
+        { name: 'haze', inst: 'air', lu: -32, rev: 0.6, pad: true, voice: { lo: 67, hi: 81, n: 2, only: [5, 9] }, o: { att: 1.1, rel: 1.8 } },
+        {
+          name: 'low water',
+          inst: 'subbass',
+          lu: -26,
+          lo: 33,
+          o: { glide: 0.05 },
+          play: {
+            A: '1:14 .:2 | %',
+            B: '1:14 .:2 | 1:14 .:2 | 1:14 .:2 | 1:14 .:2 | 1:14 .:2 | 1:14 .:2 | 1:14 .:2 | 1:8 1:6 .:2',
+            C: '1:14 .:2 | %',
+          },
+        },
+        {
+          name: 'strings',
+          inst: 'strings',
+          lu: -27,
+          rev: 0.45,
+          pad: { C: 1 },
+          tie: true,
+          voice: { lo: 55, hi: 74, n: 3 },
+          vel: 0.6,
+          o: { att: 0.9, rel: 1.2, from: 0.6 },
+        },
+      ],
+    },
+    main: {
+      fx: { place: 'lake', echo: { steps: 6, fb: 0.3, lp: 3000, rev: 0.5 }, eq: [['hp', 110, 0.7]], limit: -8 },
+      parts: [
+        {
+          name: 'kalimba tune',
+          inst: 'kalimba',
+          lu: -22.5,
+          pan: 0.08,
+          rev: 0.34,
+          echo: 0.2,
+          human: [0.012, 0.06],
+          o: { buzz: 0.12, wah: 0.3 },
+          play: {
+            A: 'g4:2 c5:2 d5:8 g5:4 | e5:12 .:4 | .:4 c5:2 e5:2 g5:4 e5:4 | d5:12 .:4 | g4:2 c5:2 d5:8 g5:4 | e5:6 d5:2 c5:8 | a4:4 c5:4 e5:8 | d5:12 .:4',
+            B: '.:12 g5:2 e5:2 | .:12 b4:2 d5:2 | .:12 e5:2 c5:2 | .:4 e5:2 g5:2 c6:8 | .:12 d5:2 f5:2 | .:12 c5:2 e5:2 | .:16 | .:8 d5:2 g5:2 b5:4',
+            C: 'e5:4 g5:4 b5:8 | a5:10 f#5:2 d5:4 | g5:4 e5:4 c5:8 | b4:4 d5:4 g5:8 | f5:4 e5:4 a4:8 | c5:4 d5:4 f5:8 | e5:4 d5:4 g4:8 | .:8 c5:2 d5:2 g5:4',
+          },
+        },
+        {
+          name: 'kalimba thumbs',
+          inst: 'kalimba',
+          lu: -26.5,
+          pan: -0.3,
+          fan: 0.25,
+          rev: 0.3,
+          echo: 0.12,
+          human: [0.012, 0.07],
+          voice: { lo: 48, hi: 69, n: 4 },
+          arp: { A: '0...2...1...2...', B: '0.2.1.3.0.2.1.2.', C: '0.2.1.3.2.1.3.2.' },
+        },
+      ],
+    },
+    tune: {
+      fx: { place: 'lake', echo: { steps: 6, fb: 0.28, lp: 2800, rev: 0.5 }, eq: [['hp', 80, 0.7]], limit: -8 },
+      parts: [
+        {
+          name: 'nylon',
+          inst: 'nylon',
+          lu: -22.5,
+          pan: -0.12,
+          rev: 0.28,
+          echo: 0.1,
+          rr: 2,
+          human: [0.01, 0.06],
+          play: {
+            A: '.:16 | .:4 c4:2 e4:2 g4:8 | .:16 | .:4 g3:2 c4:2 d4:8 | .:16 | .:8 e4:4 g4:4 | .:8 a3:4 c4:4 | b3:4 d4:4 g4:8',
+            B: 'c5:6 d5:2 e5:8 | g5:6 e5:2 d5:8 | c5:6 a4:2 c5:8 | g4:12 .:4 | a4:4 c5:4 d5:4 f5:4 | e5:8 g5:8 | a5:10 g5:2 e5:4 | c5:8 b4:8',
+            C: '.:8 a3:2 c4:2 e4:4 | .:8 a3:2 d4:2 f#4:4 | .:8 a3:2 c4:2 e4:4 | .:8 g3:2 b3:2 e4:4 | .:8 a3:2 d4:2 f4:4 | .:8 g3:2 c4:2 f4:4 | .:8 g3:2 c4:2 e4:4 | .:8 g3:2 c4:2 d4:4',
+          },
+        },
+        {
+          name: 'flute',
+          inst: 'flute',
+          lu: -24,
+          pan: 0.2,
+          rev: 0.42,
+          echo: 0.16,
+          vel: 0.8,
+          play: {
+            B: '.:16 | % | % | .:8 ~g5:4 ~c6:4 | d6:10 ~c6:2 a5:4 | ~g5:12 .:4 | c6:10 ~b5:2 ~a5:4 | g5:14 .:2',
+            C: '-:8 .:8 | .:16 | % | .:8 ~d6:4 ~b5:4 | a5:14 .:2 | .:16 | .:8 ~g5:4 ~c6:4 | d6:14 .:2',
+          },
+        },
+        {
+          name: 'dawn hands',
+          kit: { ngoma: { lu: -33, rev: 0.3 }, kayamba: { lu: -39, pan: -0.35, rev: 0.2, rr: 4 }, anklet: { lu: -40, pan: 0.35, rev: 0.3 } },
+          play: {
+            B: { ngoma: 'x.......5.....4.', kayamba: '6.3.5.3.6.3.5.34', anklet: '........x.......' },
+            C: { ngoma: 'x.....4.6.....4.', kayamba: '6.3.5.3.6.3.5.34', anklet: '....5...x.......' },
+          },
+        },
+      ],
+    },
+  },
+};

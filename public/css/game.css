@@ -1,0 +1,126 @@
+/* Turbo Dash: Sunbird. The one stylesheet the page links. Base first, so any screen can override it. */
+@import url('base.css');
+@import url('screens.css');
+@import url('map.css');
+@import url('hud.css');
+@import url('film.css');
+@import url('photo.css');
+
+/* ---- a phone on its side: Safari's own bars leave about 340 px of height, so this is the usual case and not the rare one. Nothing to read is under 13 px ---- */
+@media (orientation: landscape) and (max-height: 500px) {
+  html {
+    font-size: clamp(12.5px, min(1.75vw, 3.45vh), 16px);
+  }
+  /* just drive: with the three hints in it the cloth reached up over the name of the chosen flag */
+  .su-parcels {
+    gap: 0.15rem;
+    margin: 0.2rem 0 0.45rem 0.7rem;
+  }
+  .su-parcels li {
+    min-height: 2.2rem;
+    grid-template-columns: 2.1rem 1fr;
+  }
+  .su-head .big {
+    white-space: nowrap;
+  }
+  .m-you,
+  .bf-foes figcaption,
+  .g-body .bars,
+  .g-part small,
+  .sc-skip {
+    font-size: max(1.02rem, 13px);
+  }
+}
+/* ---- fingers: whatever can be pressed is 44 px at least, nothing waits for a pointer to hover, and the phone's own menus stay away ---- */
+@media (pointer: coarse) {
+  .ui,
+  .ui * {
+    -webkit-touch-callout: none;
+  }
+  .ui .b {
+    padding-top: max(0.5em, calc(22px - 0.5em));
+    padding-bottom: max(0.5em, calc(22px - 0.5em));
+  }
+  .ui .line {
+    min-height: 44px;
+  }
+  /* the arrows of a picker were cut out of their box, and a cut-out is all a finger can hit: here they are drawn inside a box of full size */
+  .ui .pick i,
+  .ui .pick i:last-child {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    clip-path: none;
+    background: none;
+    opacity: 1;
+  }
+  .ui .pick i::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    translate: -50% -50%;
+    border: 0.5rem solid transparent;
+    border-left: 0;
+    border-right: 0.72rem solid currentColor;
+    opacity: 0.55;
+  }
+  .ui .pick i:last-child::before {
+    border-right: 0;
+    border-left: 0.72rem solid currentColor;
+  }
+  .ui .line:focus .pick i::before {
+    opacity: 1;
+  }
+  .ui .swatch {
+    width: max(2.9rem, 44px);
+    height: max(2.9rem, 44px);
+  }
+  .ui .cc-arrow {
+    width: max(2.7rem, 44px);
+    height: max(2.7rem, 44px);
+    padding: max(0.75rem, calc(22px - 0.55rem));
+  }
+  .ui .g-thumb {
+    min-height: 44px;
+  }
+  /* once the keyboard is put away nothing is marked any more: the way on still is */
+  .ui .nm-foot:not(:focus-within) .nm-go {
+    color: var(--on-accent);
+  }
+  .ui .nm-foot:not(:focus-within) .nm-go::before {
+    transform: none;
+    opacity: 1;
+  }
+  .ui .nm-foot:not(:focus-within) .nm-go::after {
+    opacity: 0;
+  }
+}
+@media (hover: none) {
+  .ui .cc-arrow:hover {
+    background: none;
+    color: var(--accent);
+  }
+}
+/* fingers on a phone on its side: choosing a road and its rules. Four rows of full height leave no room for the flags above them, so on the shortest screens rows and flags meet in the middle, and the samples of paint stay in one row */
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
+  .ui .su-lines .line {
+    min-height: clamp(36px, calc((100vh - 150px) / 4.8), 44px);
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+  .ui .su-lines .pick i {
+    height: 36px;
+  }
+  .ui .su-flag {
+    height: min(8.6rem, calc(26vh - 4px));
+    width: calc(min(8.6rem, 26vh - 4px) * 0.63);
+  }
+  .ui .swatch {
+    width: max(2.9rem, 40px);
+    height: max(2.9rem, 40px);
+  }
+  .ui .swatches {
+    gap: 0.2rem;
+  }
+}

@@ -1,0 +1,29 @@
+<!doctype html><meta charset="utf-8"><title>portraits</title>
+<!-- Every character in every mood, and every size they are used at. See the views in the script. -->
+<style>
+  body { margin: 0; background: #17153B; color: #FFFDF6; font: 600 13px/1.3 'Barlow Semi Condensed', system-ui, sans-serif; }
+  svg { display: block; flex: none; } h2 { margin: 18px 0 6px 12px; font-size: 16px; }
+  .sheet { display: grid; grid-template-columns: repeat(6, var(--s)); gap: 6px; padding: 6px; } .sheet i { font-style: normal; opacity: .7; display: block; padding: 2px 0 6px; }
+  .band { display: flex; flex-wrap: wrap; } .band > div { display: flex; align-items: flex-end; gap: 12px; padding: 12px 12px 0; flex: none; } .band svg { border-radius: 8px; margin-bottom: 12px; } .band svg.cut { border-radius: 0; margin: 0; }
+</style>
+<main></main>
+<script type="module">
+// ?view=sheet  all moods, contact sheet      &s=200 cell size
+// ?view=sizes  64, 96, 160 and 420 px plus a 420 px cut-out, on four colours
+// ?view=live  blinking and talking, 200 px   &s=300
+// ?view=one&id=nuru&mood=warm&size=800[&nobg=1][&zoom=1.3][&live=1]
+// ?ids=nuru,radi narrows the first three    &mood=warm picks the mood of the live view
+import { portrait, talk, PORTRAIT_IDS, MOODS } from '/src/story/portraits.js';
+const q = new URLSearchParams(location.search), view = q.get('view') || 'sheet', ids = q.has('ids') ? q.get('ids').split(',') : PORTRAIT_IDS, main = document.querySelector('main'), bg = !q.has('nobg'), s = +(q.get('s') || 200);
+const COLOURS = ['#17153B', '#FFFDF6', '#12B5AE', '#FF6A3D'], t0 = performance.now();
+if (view === 'one') main.innerHTML = portrait(q.get('id') || 'nuru', q.get('mood') || 'neutral', { size: +(q.get('size') || 800), bg, zoom: +q.get('zoom') || undefined, live: q.has('live') });
+if (view === 'sheet') main.innerHTML = ids.map(id => `<h2>${id}</h2><div class="sheet" style="--s:${s}px">${MOODS[id].map(m => `<div>${portrait(id, m, { size: s, bg })}<i>${m}</i></div>`).join('')}</div>`).join('');
+if (view === 'sizes') main.innerHTML = ids.map(id => `<div class="band">${COLOURS.map((c, k) => { const m = i => MOODS[id][(i + k) % MOODS[id].length]; return `<div style="background:${c}">${[64, 96, 160, 420].map((z, i) => portrait(id, m(i), { size: z })).join('')}${portrait(id, m(4), { size: 420, bg: false }).replace('<svg', '<svg class="cut"')}</div>`; }).join('')}</div>`).join('');
+if (view === 'live') { // babble in bursts, the way the radio does
+  main.innerHTML = `<div class="sheet" style="--s:${s}px">${ids.flatMap(id => (q.has('mood') ? [q.get('mood')] : ['egg', 'sunbird', 'kivuli'].includes(id) ? [MOODS[id][0], MOODS[id].at(id === 'egg' ? 2 : 1)] : ['neutral']).map(m => `<div>${portrait(id, m, { size: s, bg, live: true })}<i>${id} ${m}</i></div>`)).join('')}</div>`;
+  let n = 0; setInterval(() => { n++; document.querySelectorAll('svg').forEach((e, i) => talk(e, (n + i * 5) % 40 < 26 && (n * 7 + i * 3) % 5 < 3)); }, 90);
+}
+const ms = performance.now() - t0, svgs = [...document.querySelectorAll('svg')], seen = new Set(), twice = []; for (const e of document.querySelectorAll('[id]')) seen.has(e.id) ? twice.push(e.id) : seen.add(e.id);
+window.__info = () => ({ view, portraits: svgs.length, ms: Math.round(ms), duplicateIds: twice.length, kb: Object.fromEntries(ids.map(id => [id, Math.round(portrait(id).length / 1024)])) });
+window.__ready = true;
+</script>

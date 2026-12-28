@@ -1,0 +1,805 @@
+/* Type, cloth, plates, buttons and controls: the parts every screen is made of.
+   Two materials only. Cloth is anything you can act on or read: flat, opaque, one printed hem. Plates are facts about the race: chalk, ink, two bolts. */
+@font-face {
+  font-family: 'Tac One';
+  src: url('../fonts/tac-one-400.woff2') format('woff2');
+  font-display: block;
+}
+@font-face {
+  font-family: 'Danfo';
+  src: url('../fonts/danfo-400.woff2') format('woff2');
+  font-display: block;
+}
+@font-face {
+  font-family: 'Barlow Semi Condensed';
+  font-weight: 500;
+  src: url('../fonts/barlow-semi-500.woff2') format('woff2');
+  font-display: block;
+}
+@font-face {
+  font-family: 'Barlow Semi Condensed';
+  font-weight: 600;
+  src: url('../fonts/barlow-semi-600.woff2') format('woff2');
+  font-display: block;
+}
+@font-face {
+  font-family: 'Barlow Semi Condensed';
+  font-weight: 700;
+  src: url('../fonts/barlow-semi-700.woff2') format('woff2');
+  font-display: block;
+}
+@font-face {
+  font-family: 'Barlow Semi Condensed';
+  font-weight: 800;
+  src: url('../fonts/barlow-semi-800.woff2') format('woff2');
+  font-display: block;
+}
+@font-face {
+  font-family: 'Barlow Condensed';
+  font-weight: 700;
+  src: url('../fonts/barlow-cond-700.woff2') format('woff2');
+  font-display: block;
+}
+@font-face {
+  font-family: 'Barlow Condensed';
+  font-weight: 800;
+  font-style: italic;
+  src: url('../fonts/barlow-cond-800i.woff2') format('woff2');
+  font-display: block;
+}
+
+:root {
+  --kaniki: #17153b;
+  --chalk: #fffdf6;
+  --yolk: #ffb21a;
+  --red: #e0221b;
+  --leaf: #1b8e63;
+  --display: 'Tac One', 'Barlow Semi Condensed', Impact, sans-serif;
+  --text: 'Barlow Semi Condensed', 'Arial Narrow', sans-serif;
+  --num: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --bus: 'Danfo', 'Tac One', sans-serif;
+  --st: env(safe-area-inset-top, 0px);
+  --sr: env(safe-area-inset-right, 0px);
+  --sb: env(safe-area-inset-bottom, 0px);
+  --sl: env(safe-area-inset-left, 0px);
+  --hem: 3.6rem;
+  --gap: 2.2rem;
+  --snap: cubic-bezier(0.2, 1.1, 0.3, 1);
+  --sweep: cubic-bezier(0.16, 0.84, 0.3, 1);
+}
+/* One unit for everything: 16px at 1280x720, growing with the screen, never too small to read on a phone. */
+html {
+  font-size: clamp(14px, min(1.25vw, 2.222vh), 40px);
+}
+@media (orientation: portrait) {
+  html {
+    font-size: clamp(14px, min(4.1vw, 2.05vh), 34px);
+  }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  html {
+    font-size: clamp(12px, min(1.75vw, 3.45vh), 16px);
+  }
+}
+
+.ui,
+.ui * {
+  box-sizing: border-box;
+}
+.ui {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  overflow: hidden;
+  overflow: clip;
+  pointer-events: none;
+  color: var(--chalk);
+  font: 500 1.06rem/1.32 var(--text);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  contain: strict;
+}
+/* resets carry no weight, so any class can override them */
+:where(.ui button, .ui input) {
+  font: inherit;
+  color: inherit;
+  margin: 0;
+  border-radius: 0;
+}
+:where(.ui h1, .ui h2, .ui h3, .ui p, .ui ul, .ui ol, .ui dl, .ui dd) {
+  margin: 0;
+  padding: 0;
+  font-weight: inherit;
+  font-size: inherit;
+}
+:where(.ui ul, .ui ol) {
+  list-style: none;
+}
+:where(.ui svg) {
+  display: block;
+}
+.ui [hidden] {
+  display: none !important;
+}
+.ui [data-nav]:focus {
+  outline: none;
+}
+.ui[data-input='pad'],
+.ui[data-input='keys'] {
+  cursor: none;
+}
+
+/* ---- screens ---- */
+.screen {
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+}
+.screen.under {
+  visibility: hidden;
+  pointer-events: none;
+}
+.screen.out {
+  pointer-events: none;
+}
+
+/* ---- cloth ---- */
+.cloth {
+  position: absolute;
+  background: var(--weave) var(--cloth);
+  color: var(--on);
+}
+.cloth::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+}
+.hem-r::after {
+  top: 0;
+  bottom: 0;
+  left: 100%;
+  width: var(--hem);
+  margin-left: -1px;
+  background: var(--edge-r) 0 0 / 100% calc(var(--hem) * var(--pindo-ratio)) repeat-y;
+  background-repeat: no-repeat round;
+}
+.hem-l::after {
+  top: 0;
+  bottom: 0;
+  right: 100%;
+  width: var(--hem);
+  margin-right: -1px;
+  background: var(--edge-l) 0 0 / 100% calc(var(--hem) * var(--pindo-ratio));
+  background-repeat: no-repeat round;
+}
+.hem-t::after {
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: var(--hem);
+  margin-bottom: -1px;
+  background: var(--edge-t) 0 0 / calc(var(--hem) * var(--pindo-ratio)) 100%;
+  background-repeat: round no-repeat;
+}
+.hem-b::after {
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: var(--hem);
+  margin-top: -1px;
+  background: var(--edge-b) 0 0 / calc(var(--hem) * var(--pindo-ratio)) 100%;
+  background-repeat: round no-repeat;
+}
+@keyframes from-left {
+  from {
+    transform: translateX(calc(-100% - var(--hem) - 2rem)) skewY(1.6deg);
+  }
+  70% {
+    transform: translateX(0.35rem) skewY(-0.25deg);
+  }
+}
+@keyframes from-right {
+  from {
+    transform: translateX(calc(100% + var(--hem) + 2rem)) skewY(-1.6deg);
+  }
+  70% {
+    transform: translateX(-0.35rem) skewY(0.25deg);
+  }
+}
+@keyframes from-below {
+  from {
+    transform: translateY(calc(100% + var(--hem) + 2rem));
+  }
+  70% {
+    transform: translateY(-0.3rem);
+  }
+}
+@keyframes from-above {
+  from {
+    transform: translateY(calc(-100% - var(--hem) - 2rem));
+  }
+  70% {
+    transform: translateY(0.3rem);
+  }
+}
+@keyframes to-left {
+  to {
+    transform: translateX(calc(-100% - var(--hem) - 2rem));
+  }
+}
+@keyframes to-right {
+  to {
+    transform: translateX(calc(100% + var(--hem) + 2rem));
+  }
+}
+@keyframes to-below {
+  to {
+    transform: translateY(calc(100% + var(--hem) + 2rem));
+  }
+}
+@keyframes to-above {
+  to {
+    transform: translateY(calc(-100% - var(--hem) - 2rem));
+  }
+}
+.in-l {
+  animation: from-left 0.46s var(--sweep) both;
+}
+.in-r {
+  animation: from-right 0.46s var(--sweep) both;
+}
+.in-b {
+  animation: from-below 0.42s var(--sweep) both;
+}
+.in-t {
+  animation: from-above 0.42s var(--sweep) both;
+}
+.out .in-l {
+  animation: to-left 0.22s ease-in both;
+}
+.out .in-r {
+  animation: to-right 0.22s ease-in both;
+}
+.out .in-b {
+  animation: to-below 0.22s ease-in both;
+}
+.out .in-t {
+  animation: to-above 0.22s ease-in both;
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+.in-fade {
+  animation: pop-in 0.28s 0.12s ease-out both;
+}
+.out .in-fade {
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+/* ---- type ---- */
+.big {
+  font: 400 3.5rem/0.92 var(--display);
+  letter-spacing: 0;
+  text-wrap: balance;
+}
+.mid {
+  font: 400 2.2rem/0.98 var(--display);
+  text-wrap: balance;
+}
+.lil {
+  font: 400 1.35rem/1.05 var(--display);
+}
+.read {
+  font: 500 1.08rem/1.36 var(--text);
+}
+.quiet {
+  color: var(--soft);
+}
+.tab {
+  font-family: var(--num);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.run {
+  font-family: var(--num);
+  font-weight: 800;
+  font-style: italic;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.005em;
+}
+.jiji .big,
+.bus {
+  font-family: var(--bus);
+  letter-spacing: 0;
+}
+/* Headings arrive out of register, then the plates line up. */
+.reg {
+  position: relative;
+  display: inline-block;
+}
+.reg::before {
+  content: attr(data-t);
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  color: var(--pop);
+  transform: translate(0.045em, 0.05em);
+  animation: register 0.5s 0.1s var(--sweep) backwards;
+}
+@keyframes register {
+  from {
+    transform: translate(-0.34em, 0.16em);
+  }
+  55% {
+    transform: translate(0.1em, -0.03em);
+  }
+}
+
+/* ---- the strip: a pinked length of cloth marks where you are ---- */
+.b,
+.strip {
+  --tooth: 0.5em;
+  --pinked: polygon(
+    0 0,
+    calc(100% - var(--tooth)) 0,
+    100% 10%,
+    calc(100% - var(--tooth)) 20%,
+    100% 30%,
+    calc(100% - var(--tooth)) 40%,
+    100% 50%,
+    calc(100% - var(--tooth)) 60%,
+    100% 70%,
+    calc(100% - var(--tooth)) 80%,
+    100% 90%,
+    calc(100% - var(--tooth)) 100%,
+    0 100%
+  );
+}
+.b {
+  position: relative;
+  z-index: 0;
+  display: inline-block;
+  appearance: none;
+  border: 0;
+  background: none;
+  color: var(--on);
+  font: 400 1.62rem/1 var(--display);
+  text-align: left;
+  padding: 0.52em 1.15em 0.48em 0.8em;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.b::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--accent);
+  clip-path: var(--pinked);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.16s var(--snap);
+}
+.b::after {
+  content: '';
+  position: absolute;
+  left: 0.8em;
+  right: 1.15em;
+  bottom: 0.2em;
+  height: 0;
+  border-bottom: 0.13rem dashed var(--line);
+}
+.b:focus {
+  color: var(--on-accent);
+}
+.b:focus::before {
+  transform: none;
+}
+.b:focus::after {
+  opacity: 0;
+}
+/* the one that goes on keeps its cloth when something else is marked, a shade quieter, so it always looks like a button */
+.b:is(.nm-go, .su-go, .bf-go, .mp-go, .r-main, .st-done, .g-done):not(:focus) {
+  color: var(--on-accent);
+}
+.b:is(.nm-go, .su-go, .bf-go, .mp-go, .r-main, .st-done, .g-done):not(:focus)::before {
+  transform: none;
+  opacity: 0.74;
+}
+.b:is(.nm-go, .su-go, .bf-go, .mp-go, .r-main, .st-done, .g-done)::after {
+  opacity: 0;
+}
+.ld-fail .b:first-child:not(:focus) {
+  color: var(--on-accent);
+}
+.ld-fail .b:first-child:not(:focus)::before {
+  transform: none;
+  opacity: 0.74;
+}
+.ld-fail .b:first-child::after {
+  opacity: 0;
+}
+.b:active::before {
+  transform: translateX(0.18em);
+  transition-duration: 0.04s;
+}
+.b small {
+  display: block;
+  font: 600 0.95rem/1.2 var(--text);
+  margin-top: 0.3em;
+  color: var(--soft);
+}
+.b:focus small {
+  color: inherit;
+}
+.b:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.b.sml {
+  font-size: 1.24rem;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.4rem;
+  margin-left: -0.9rem;
+}
+
+/* ---- plate: a rally plate, chalk with an ink edge and two bolts ---- */
+.plate {
+  position: relative;
+  background: var(--chalk);
+  color: var(--kaniki);
+  border: 0.2rem solid var(--kaniki);
+  border-radius: 0.42rem;
+}
+.plate::before,
+.plate::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 0.42rem;
+  height: 0.42rem;
+  margin-top: -0.21rem;
+  border-radius: 50%;
+  background: var(--kaniki);
+}
+.plate::before {
+  left: 0.34rem;
+}
+.plate::after {
+  right: 0.34rem;
+}
+
+/* ---- controls ---- */
+.line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem;
+  position: relative;
+  width: 100%;
+  padding: 0.5rem 0.9rem;
+  margin: 0;
+  border: 0;
+  background: none;
+  color: var(--on);
+  text-align: left;
+  cursor: pointer;
+  z-index: 0;
+  font: 600 1.12rem/1.2 var(--text);
+}
+.line::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--accent);
+  --tooth: 0.5rem;
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--tooth)) 0,
+    100% 16.6%,
+    calc(100% - var(--tooth)) 33.3%,
+    100% 50%,
+    calc(100% - var(--tooth)) 66.6%,
+    100% 83.3%,
+    calc(100% - var(--tooth)) 100%,
+    0 100%
+  );
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.16s var(--snap);
+}
+.line:focus {
+  color: var(--on-accent);
+}
+.line:focus::before {
+  transform: none;
+}
+.pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.1rem;
+  font: 400 1.22rem/1 var(--display);
+  white-space: nowrap;
+}
+.pick b {
+  font-weight: 400;
+  min-width: 6.4rem;
+  text-align: center;
+}
+.pick i {
+  display: block;
+  width: 2.1rem;
+  height: 2.1rem;
+  background: currentColor;
+  opacity: 0.55;
+  clip-path: polygon(68% 22%, 32% 50%, 68% 78%);
+  cursor: pointer;
+}
+.pick i:last-child {
+  clip-path: polygon(32% 22%, 68% 50%, 32% 78%);
+}
+.line:focus .pick i,
+.pick i:hover {
+  opacity: 1;
+}
+/* A volume is a string of beads. */
+.beads {
+  display: flex;
+  align-items: center;
+  height: 2.1rem;
+  padding: 0 0.3rem;
+  position: relative;
+  touch-action: none;
+}
+.beads::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 0.13rem;
+  margin-top: -0.06rem;
+  background: currentColor;
+  opacity: 0.5;
+}
+.beads i {
+  position: relative;
+  width: 1.02rem;
+  height: 1.02rem;
+  margin: 0 0.1rem;
+  border-radius: 50%;
+  background: var(--cloth);
+  border: 0.17rem solid var(--line);
+  transition: transform 0.12s;
+}
+.beads i.on {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.beads i:nth-child(5n).on {
+  background: var(--pop);
+  border-color: var(--pop);
+}
+.beads i.at {
+  transform: scale(1.32);
+}
+.line:focus .beads i {
+  background: transparent;
+  border-color: var(--on-accent);
+  background: var(--accent);
+}
+.line:focus .beads i.on {
+  background: var(--on-accent);
+  border-color: var(--on-accent);
+}
+/* Paint is a card of pinked samples. */
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.swatch {
+  position: relative;
+  width: 2.9rem;
+  height: 2.9rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.swatch::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, var(--p1) 0 62%, var(--p2) 62%);
+  clip-path: polygon(
+    0 0,
+    8% 6%,
+    17% 0,
+    25% 6%,
+    33% 0,
+    42% 6%,
+    50% 0,
+    58% 6%,
+    67% 0,
+    75% 6%,
+    83% 0,
+    92% 6%,
+    100% 0,
+    94% 8%,
+    100% 17%,
+    94% 25%,
+    100% 33%,
+    94% 42%,
+    100% 50%,
+    94% 58%,
+    100% 67%,
+    94% 75%,
+    100% 83%,
+    94% 92%,
+    100% 100%,
+    92% 94%,
+    83% 100%,
+    75% 94%,
+    67% 100%,
+    58% 94%,
+    50% 100%,
+    42% 94%,
+    33% 100%,
+    25% 94%,
+    17% 100%,
+    8% 94%,
+    0 100%,
+    6% 92%,
+    0 83%,
+    6% 75%,
+    0 67%,
+    6% 58%,
+    0 50%,
+    6% 42%,
+    0 33%,
+    6% 25%,
+    0 17%,
+    6% 8%
+  );
+  transition: transform 0.14s var(--snap);
+}
+.swatch::after {
+  content: '';
+  position: absolute;
+  inset: -0.24rem;
+  border: 0.16rem dashed var(--accent);
+  opacity: 0;
+}
+.swatch[aria-pressed='true']::before {
+  transform: scale(0.84);
+}
+.swatch[aria-pressed='true']::after {
+  opacity: 1;
+  border-style: solid;
+  border-color: var(--on);
+}
+.swatch:focus::after {
+  opacity: 1;
+  border-color: var(--accent);
+  border-style: solid;
+  border-width: 0.22rem;
+}
+/* Anything else that can be focused gets a running stitch. */
+.stitch:focus {
+  outline: 0.18rem dashed var(--accent);
+  outline-offset: 0.2rem;
+}
+
+.coin {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.12em;
+}
+.coin svg,
+.icon svg {
+  width: 100%;
+  height: 100%;
+}
+.hint {
+  font: 600 0.98rem/1.2 var(--text);
+  color: var(--soft);
+}
+.scroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  touch-action: pan-y;
+}
+.scroll::-webkit-scrollbar {
+  display: none;
+}
+.more {
+  position: relative;
+  z-index: 2;
+  display: block;
+  height: 0;
+  flex: none;
+  visibility: hidden;
+  cursor: pointer;
+  pointer-events: none;
+}
+.more.on {
+  visibility: visible;
+  pointer-events: auto;
+}
+.more::before {
+  content: '';
+  position: absolute;
+  left: -1rem;
+  right: 0;
+  bottom: -0.1rem;
+  height: 1.7rem;
+  background: var(--weave) var(--cloth);
+  border-top: 0.13rem dashed var(--line);
+}
+.more::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 0.28rem;
+  width: 1.5rem;
+  height: 0.82rem;
+  margin-left: -1.6rem;
+  background: var(--accent);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .in-l,
+  .in-r,
+  .in-b,
+  .in-t,
+  .in-fade,
+  .out .in-l,
+  .out .in-r,
+  .out .in-b,
+  .out .in-t {
+    animation: calm 0.12s ease-out both;
+  }
+  .out .in-l,
+  .out .in-r,
+  .out .in-b,
+  .out .in-t {
+    animation-direction: reverse;
+  }
+  .reg::before {
+    animation: none;
+  }
+  .b::before,
+  .line::before,
+  .swatch::before {
+    transition: none;
+  }
+}
+@keyframes calm {
+  from {
+    opacity: 0;
+  }
+}
+
+/* a finger never marks anything, so for fingers the way on always looks ready */
+@media (pointer: coarse) {
+  .b:is(.nm-go, .su-go, .bf-go, .mp-go, .r-main, .st-done, .g-done):not(:focus)::before,
+  .ld-fail .b:first-child:not(:focus)::before {
+    opacity: 1;
+  }
+}

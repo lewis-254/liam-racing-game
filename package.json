@@ -1,1 +1,10 @@
-{"name": "liam-racing-game", "version": "1.0.0"}
+{
+  "name": "liam-racing-game",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node tools/serve.mjs",
+    "files": "node tools/files.mjs",
+    "test": "node --import ./tests/support/three.mjs --test \"tests/*.test.mjs\""
+  }
+}

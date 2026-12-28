@@ -1,0 +1,572 @@
+/* Photo mode: a picture, a strip of the world's cloth under it, and a postcard on a table.
+   The strip lies along the bottom, and hangs down the right side when a phone is held sideways (.side, see game/photo/controls.js). */
+
+/* ---- the picture and the table ---- */
+.ph-table,
+.ph-view,
+.ph-flash,
+.ph-mark {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.ph-table,
+.ph-flash,
+.ph-mark {
+  pointer-events: none;
+}
+.ph-table {
+  animation: calm 0.16s ease-out both;
+}
+.ph-view {
+  cursor: grab;
+  touch-action: none; /* the page around it lets a finger scroll */
+  padding: calc(1.5rem + var(--st)) calc(1.8rem + var(--sr)) 1.4rem calc(1.8rem + var(--sl));
+}
+.ph-view.held {
+  cursor: grabbing;
+}
+.side .ph-view {
+  padding: calc(3.1rem + var(--st)) 1rem calc(0.8rem + var(--sb)) calc(1rem + var(--sl));
+}
+.bare .ph-view {
+  padding: calc(1.1rem + var(--st)) calc(1.1rem + var(--sr)) calc(1.1rem + var(--sb)) calc(1.1rem + var(--sl));
+}
+/* The picture has the keys: the corners of a viewfinder. */
+.ph-finder {
+  --arm: 2rem;
+  position: absolute;
+  border: 0.28rem solid var(--accent);
+  opacity: 0;
+  pointer-events: none;
+  clip-path: polygon(
+    0 0,
+    var(--arm) 0,
+    var(--arm) var(--arm),
+    calc(100% - var(--arm)) var(--arm),
+    calc(100% - var(--arm)) 0,
+    100% 0,
+    100% var(--arm),
+    calc(100% - var(--arm)) var(--arm),
+    calc(100% - var(--arm)) calc(100% - var(--arm)),
+    100% calc(100% - var(--arm)),
+    100% 100%,
+    calc(100% - var(--arm)) 100%,
+    calc(100% - var(--arm)) calc(100% - var(--arm)),
+    var(--arm) calc(100% - var(--arm)),
+    var(--arm) 100%,
+    0 100%,
+    0 calc(100% - var(--arm)),
+    var(--arm) calc(100% - var(--arm)),
+    var(--arm) var(--arm),
+    0 var(--arm)
+  );
+}
+.ui:is([data-input='keys'], [data-input='pad']) .s-photo:not(.bare) .ph-view:focus ~ .ph-finder {
+  opacity: 1;
+}
+.ph-flash {
+  background: var(--chalk);
+  opacity: 0;
+}
+/* What is sharp: four corners that close round it. */
+.ph-mark {
+  width: 4.4rem;
+  height: 4.4rem;
+  margin: -2.2rem 0 0 -2.2rem;
+  opacity: 0;
+}
+.ph-mark::before,
+.ph-mark::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 0.2rem solid var(--chalk);
+  clip-path: polygon(
+    0 0,
+    28% 0,
+    28% 28%,
+    72% 28%,
+    72% 0,
+    100% 0,
+    100% 28%,
+    72% 28%,
+    72% 72%,
+    100% 72%,
+    100% 100%,
+    72% 100%,
+    72% 72%,
+    28% 72%,
+    28% 100%,
+    0 100%,
+    0 72%,
+    28% 72%,
+    28% 28%,
+    0 28%
+  );
+}
+.ph-mark::before {
+  inset: -0.13rem;
+  border: 0.46rem solid var(--kaniki);
+}
+
+/* ---- the two tabs at the top ---- */
+.ph-tab {
+  position: absolute;
+  top: 0;
+  padding-top: calc(0.62em + var(--st));
+  padding-bottom: 0.55em;
+  background: var(--weave) var(--cloth);
+}
+.ph-tab.l {
+  left: 0;
+  padding-left: calc(1em + var(--sl));
+}
+.ph-tab.r {
+  right: var(--over, 0px);
+  padding-right: calc(1.3em + var(--sr));
+}
+.ph-tab::before {
+  clip-path: none;
+}
+.side .ph-tab.r {
+  padding-right: 1.3em;
+}
+
+/* ---- the strip ---- */
+.ph-strip {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  --hem: 1.9rem;
+  display: grid;
+  grid-template-columns: auto minmax(20rem, 27rem) auto auto;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1rem calc(1.3rem + var(--sr)) calc(0.9rem + var(--sb)) calc(1.3rem + var(--sl));
+}
+.ph-looks,
+.ph-kinds {
+  display: flex;
+  gap: 0.28rem;
+  --thumb: 5.3rem;
+}
+
+.ph-thumb {
+  position: relative;
+  z-index: 0;
+  flex: none;
+  width: var(--thumb);
+  padding: 0.32rem 0.32rem 0.42rem;
+  border: 0;
+  background: none;
+  color: var(--on);
+  font: 600 1rem/1 var(--text);
+  text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.ph-thumb::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--line);
+  opacity: 0.6;
+}
+.ph-thumb canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  margin-bottom: 0.36rem;
+}
+.ph-thumb.on {
+  color: var(--kaniki);
+}
+.ph-thumb.on::before {
+  top: -0.42rem;
+  background: var(--chalk);
+  opacity: 1;
+  clip-path: polygon(
+    0 0,
+    5% 0.42rem,
+    10% 0,
+    15% 0.42rem,
+    20% 0,
+    25% 0.42rem,
+    30% 0,
+    35% 0.42rem,
+    40% 0,
+    45% 0.42rem,
+    50% 0,
+    55% 0.42rem,
+    60% 0,
+    65% 0.42rem,
+    70% 0,
+    75% 0.42rem,
+    80% 0,
+    85% 0.42rem,
+    90% 0,
+    95% 0.42rem,
+    100% 0,
+    100% 100%,
+    0 100%
+  );
+}
+.ph-thumb:focus {
+  color: var(--on-accent);
+}
+.ph-thumb:focus::before {
+  background: var(--accent);
+  opacity: 1;
+}
+
+.ph-dials {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.15rem 0.5rem;
+}
+.ph-dial {
+  grid-template-columns: 2rem minmax(0, 1fr);
+  gap: 0.3rem 0.75rem;
+  padding: 0.38rem 1.2rem 0.3rem 0.55rem;
+  touch-action: none;
+}
+.ph-sign {
+  grid-row: 1 / 3;
+  width: 2rem;
+  height: 2rem;
+  color: var(--soft);
+}
+.ph-word {
+  font: 600 1.04rem/1 var(--text);
+}
+.ph-string {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 1.15rem;
+  margin: 0 0.3rem;
+}
+.ph-string::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 0.13rem;
+  margin-top: -0.06rem;
+  background: currentColor;
+  opacity: 0.45;
+}
+.ph-string i {
+  position: relative;
+  width: 0.42rem;
+  height: 0.42rem;
+  margin: 0 -0.21rem;
+  border-radius: 50%;
+  background: var(--line);
+}
+.ph-string b {
+  position: absolute;
+  top: 50%;
+  width: 1.16rem;
+  height: 1.16rem;
+  margin: -0.58rem 0 0 -0.58rem;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.ph-dial.held .ph-string b {
+  transform: scale(1.25);
+}
+.ph-dial:focus .ph-sign {
+  color: inherit;
+}
+.ph-dial:focus .ph-string i,
+.ph-dial:focus .ph-string b {
+  background: var(--on-accent);
+}
+
+/* The shutter is the box in which a kanga carries its saying. */
+.ph-save {
+  position: relative;
+  min-width: 9.6rem;
+  padding: 0.74em 0.9em 0.62em;
+  border: 0;
+  background: var(--chalk);
+  color: var(--kaniki);
+  font: 400 2rem/1 var(--display);
+  text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.ph-save::before {
+  content: '';
+  position: absolute;
+  inset: 0.3rem;
+  border: 0.13rem solid currentColor;
+}
+.ph-save:focus {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.ph-save:active span {
+  display: inline-block;
+  transform: translateY(0.06em);
+}
+.busy .ph-save {
+  cursor: default;
+  font-size: 1.5rem;
+}
+.busy .ph-save span {
+  opacity: 0.7;
+}
+
+/* ---- hidden ---- */
+.bare .ph-strip {
+  animation: to-below 0.24s ease-in both;
+  pointer-events: none;
+}
+.bare .ph-strip.side {
+  animation-name: to-right;
+}
+.bare .ph-tab,
+.bare .ph-how {
+  visibility: hidden;
+}
+.s-photo.bare {
+  cursor: none;
+}
+
+/* ---- what to do ---- */
+.ph-how {
+  position: absolute;
+  right: calc(0.9rem + max(var(--sr), var(--over, 0px)));
+  top: calc(3.6rem + var(--st));
+  pointer-events: none;
+  transition: opacity 0.4s;
+}
+.ph-how.off,
+.card .ph-how {
+  opacity: 0;
+}
+.ph-how .keys {
+  display: none;
+  padding: 0.7rem 1.1rem 0.8rem 0.9rem;
+  background: var(--weave) var(--cloth);
+}
+.ph-how .keys div {
+  grid-template-columns: 3.9rem auto;
+}
+.ph-how .pad div {
+  grid-template-columns: 5.6rem auto;
+}
+.ui[data-input='touch'] .ph-how .touch,
+.ui[data-input='mouse'] .ph-how .mouse,
+.ui[data-input='keys'] .ph-how .keys.keys:not(.touch, .mouse, .pad),
+.ui[data-input='pad'] .ph-how .pad {
+  display: grid;
+}
+
+/* ---- how it went ---- */
+.ph-note {
+  position: absolute;
+  right: calc(1.6rem + max(var(--sr), var(--over, 0px)));
+  bottom: calc(1.6rem + max(var(--sb), var(--under, 0px)));
+  display: flex;
+  align-items: flex-end;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(1.2rem) rotate(3deg);
+  transition:
+    opacity 0.2s,
+    transform 0.2s,
+    visibility 0s 0.2s;
+}
+.ph-note.on {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.14s,
+    transform 0.34s var(--snap);
+}
+.ph-note canvas {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 15rem;
+  max-height: 13rem;
+  border: 0.3rem solid var(--chalk);
+  transform: rotate(-4deg);
+  box-shadow: 0.3rem 0.35rem 0 rgba(8, 4, 24, 0.4);
+}
+.ph-said {
+  position: relative;
+  display: grid;
+  gap: 0.3rem;
+  justify-items: start;
+  margin: 0 0 -0.6rem -1.4rem;
+  padding: 0.7rem 1.2rem 0.75rem 1rem;
+  background: var(--chalk);
+  color: var(--kaniki);
+  font: 600 1.05rem/1.2 var(--text);
+}
+.ph-said .lil {
+  font-size: 1.7rem;
+}
+.ph-said .b {
+  color: var(--kaniki);
+  margin: 0.1rem 0 0 -0.5rem;
+}
+
+/* ---- a phone held upright: three rows ---- */
+@media (orientation: portrait) {
+  .s-photo:not(.bare) .ph-view {
+    padding: calc(3.3rem + var(--st)) calc(1.1rem + var(--sr)) 0.95rem calc(1.1rem + var(--sl));
+  }
+  .ph-strip {
+    --hem: 1.4rem;
+    grid-template-columns: auto 1fr;
+    gap: 0.6rem;
+    align-items: stretch;
+    padding: 1.05rem calc(0.8rem + var(--sr)) calc(0.75rem + var(--sb)) calc(0.8rem + var(--sl));
+  }
+  .ph-looks,
+  .ph-dials {
+    grid-column: 1 / -1;
+  }
+  .ph-looks .ph-thumb {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+  }
+  .ph-dials {
+    gap: 0.1rem 0.4rem;
+  }
+  .ph-dial {
+    padding: 0.34rem 0.8rem 0.3rem 0.4rem;
+  }
+  .ph-kinds .ph-thumb {
+    display: grid;
+    grid-template-columns: 2.9rem auto;
+    align-items: center;
+    gap: 0.5rem;
+    width: auto;
+    padding: 0.3rem 0.7rem 0.3rem 0.35rem;
+  }
+  .ph-kinds canvas {
+    margin: 0;
+  }
+  .ph-save {
+    min-width: 0;
+    font-size: 1.6rem;
+    padding: 0.5em 0.4em 0.42em;
+  }
+  .busy .ph-save {
+    font-size: 1.2rem;
+  }
+  .ph-note {
+    right: calc(1rem + var(--sr));
+    left: calc(1rem + var(--sl));
+    justify-content: center;
+  }
+  .ph-note canvas {
+    max-width: 9rem;
+    max-height: 11rem;
+  }
+}
+
+/* ---- a phone held sideways: the strip hangs down the right ---- */
+.ph-strip.side {
+  --hem: 1.35rem;
+  top: 0;
+  left: auto;
+  width: calc(17.6rem + var(--sr));
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 0.4rem;
+  padding: calc(0.75rem + var(--st)) calc(0.85rem + var(--sr)) calc(0.65rem + var(--sb)) 0.85rem;
+}
+.side .ph-looks {
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem 0.28rem;
+  --thumb: calc((100% - 0.56rem) / 3);
+}
+.side .ph-looks .ph-thumb {
+  padding: 0.28rem 0.28rem 0.34rem;
+}
+.side .ph-looks canvas {
+  aspect-ratio: 2 / 1;
+  margin-bottom: 0.28rem;
+}
+@media (min-height: 370px) {
+  .side .ph-looks canvas {
+    aspect-ratio: 3 / 2;
+  }
+}
+.side .ph-dials {
+  gap: 0 0.2rem;
+}
+.side .ph-dial {
+  grid-template-columns: 1.7rem minmax(0, 1fr);
+  gap: 0.2rem 0.6rem;
+  padding: 0.3rem 0.5rem 0.22rem 0.3rem;
+}
+.side .ph-sign {
+  width: 1.7rem;
+  height: 1.7rem;
+}
+.side .ph-kinds .ph-thumb {
+  flex: 1 1 0;
+  display: grid;
+  grid-template-columns: 2.7rem auto;
+  justify-content: start;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 0.4rem 0.3rem 0.35rem;
+}
+.side .ph-kinds canvas {
+  margin: 0;
+}
+.side .ph-save {
+  font-size: 1.7rem;
+  padding: 0.5em 0.4em 0.42em;
+}
+.side.busy .ph-save {
+  font-size: 1.4rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bare .ph-strip,
+  .bare .ph-strip.side {
+    animation: none;
+    visibility: hidden;
+  }
+  .ph-note,
+  .ph-note.on {
+    transform: none;
+    transition: opacity 0.12s;
+  }
+}
+
+/* ---- fingers: 44 px to press, 13 px to read ---- */
+@media (pointer: coarse) {
+  .ph-thumb,
+  .ph-how kbd {
+    font-size: max(1rem, 13px);
+  }
+  .ph-kinds .ph-thumb {
+    min-height: 44px;
+  }
+  .ph-save {
+    min-height: 48px;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+}

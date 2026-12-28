@@ -1,0 +1,107 @@
+// GLOW, what is left in the air after HATCH, for as long as people need to talk. Same slow pulse, C. The kalimba that was stuck on four notes has all five now
+// and is in no hurry with them; under it F to C, over and over, like breathing. Stays below the voices.
+export default {
+  id: 'glow',
+  title: 'Warmth',
+  key: 'c major',
+  bar: 5.2,
+  steps: 16,
+  beats: 4,
+  form: [['A', 8]],
+  lufs: -22,
+  core: ['bed', 'main'],
+  layers: { bed: 0, main: 0 },
+  chords: { A: 'Fadd9 | Cadd9 | Fadd9 | Cadd9/E | Dm7 | Am7 | Fadd9 | Cadd9' },
+  stems: {
+    bed: {
+      rate: 'low',
+      fx: {
+        place: 'hall',
+        eq: [
+          ['hp', 42, 0.7],
+          ['peak', 1800, 0.6, -5],
+          ['hs', 5000, 0.7, -2],
+        ],
+        limit: -9,
+        mono: 200,
+        width: 0.8,
+      },
+      parts: [
+        {
+          name: 'pad',
+          inst: 'pad',
+          lu: -25,
+          rev: 0.5,
+          pad: true,
+          tie: true,
+          voice: { lo: 45, hi: 67, n: 4 },
+          o: { bright: 0.22, att: 1.4, rel: 2.2 },
+        },
+        {
+          name: 'strings',
+          inst: 'strings',
+          lu: -27.5,
+          rev: 0.45,
+          pad: true,
+          tie: true,
+          vel: 0.5,
+          voice: { lo: 55, hi: 74, n: 3 },
+          o: { att: 1.2, rel: 1.8 },
+        },
+        {
+          name: 'voices',
+          inst: 'choir',
+          lu: -30,
+          rev: 0.6,
+          o: { vowel: 'oo', att: 1.2, rel: 2 },
+          voice: { lo: 60, hi: 74, n: 2, only: [5, 1] },
+          pad: true,
+          tie: true,
+        },
+        {
+          name: 'low',
+          inst: 'subbass',
+          lu: -28,
+          o: { glide: 0.1 },
+          play: 'f1:14 .:2 | c2:14 .:2 | f1:14 .:2 | e1:14 .:2 | d2:14 .:2 | a1:14 .:2 | f1:14 .:2 | c2:14 .:2',
+        },
+      ],
+    },
+    main: {
+      fx: {
+        place: 'sky',
+        echo: { steps: 3, fb: 0.32, lp: 2800, rev: 0.6 },
+        eq: [
+          ['hp', 130, 0.7],
+          ['peak', 2200, 0.6, -3],
+        ],
+        limit: -9,
+      },
+      parts: [
+        {
+          name: 'kalimba',
+          inst: 'kalimba',
+          lu: -24.5,
+          pan: 0.08,
+          rev: 0.42,
+          echo: 0.2,
+          human: [0.018, 0.06],
+          o: { buzz: 0.08 },
+          play: {
+            A: '.:8 g4:4 c5:4 | d5:8 g5:8 | e5:16 | .:16 | .:8 a4:4 c5:4 | e5:8 d5:4 c5:4 | .:4 g4:4 c5:4 d5:4 | g5:6 e5:10',
+          },
+        },
+        {
+          name: 'far bell',
+          inst: 'glock',
+          lu: -33,
+          pan: -0.25,
+          rev: 0.6,
+          echo: 0.2,
+          tr: 12,
+          play: { A: '.:16 | .:16 | .:8 c5:8 | .:8 g5:8 | .:16 | .:16 | .:16 | .:8 c6:8' },
+        },
+      ],
+    },
+  },
+};

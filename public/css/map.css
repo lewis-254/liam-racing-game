@@ -1,0 +1,363 @@
+/* The rally map. The picture moves by transforms only; the card is a small kanga of its own. */
+.s-map {
+  overflow: hidden;
+  overflow: clip;
+  background: #bfede5;
+  cursor: grab;
+  touch-action: none;
+}
+.s-map.drag {
+  cursor: grabbing;
+}
+.mp-sky,
+.mp-stars {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.mp-stars {
+  opacity: 0;
+}
+.mp-sun {
+  position: absolute;
+  left: -10rem;
+  top: -10rem;
+  width: 20rem;
+  height: 20rem;
+  border-radius: 50%;
+  will-change: transform;
+}
+.mp-far {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform;
+}
+.mp-world {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  will-change: transform;
+}
+.mp-world canvas {
+  position: absolute;
+  max-width: none;
+}
+.mp-stop {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.mp-stop svg {
+  position: absolute;
+  width: calc(80px * var(--k));
+  height: calc(158px * var(--k));
+  left: calc(-40px * var(--k));
+  top: calc(-150px * var(--k));
+  transform-origin: 50% 94%;
+  transition: transform 0.26s var(--snap);
+  overflow: visible;
+}
+.mp-stop:hover svg {
+  transform: scale(1.1);
+}
+.mp-stop.on svg {
+  transform: scale(1.34);
+}
+.mp-stop::before {
+  content: '';
+  position: absolute;
+  width: calc(100px * var(--k));
+  height: calc(140px * var(--k));
+  left: calc(-50px * var(--k));
+  top: calc(-140px * var(--k));
+}
+.mp-flag {
+  position: absolute;
+  left: calc(4px * var(--k));
+  top: calc(-74px * var(--k));
+  width: calc(58px * var(--k));
+  height: calc(30px * var(--k));
+  background: var(--red);
+  clip-path: polygon(0 0, 100% 8%, 82% 50%, 100% 92%, 0 100%);
+  transform-origin: 0 50%;
+  animation: flag 1.1s ease-in-out infinite alternate;
+}
+.mp-stop.next.on .mp-flag {
+  left: calc(5px * var(--k));
+  top: calc(-92px * var(--k));
+  scale: 1.3;
+}
+@keyframes flag {
+  from {
+    transform: skewY(-7deg) scaleX(1);
+  }
+  to {
+    transform: skewY(9deg) scaleX(0.86);
+  }
+}
+.mp-car {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+}
+.mp-car svg {
+  position: absolute;
+  width: calc(150px * var(--k));
+  left: calc(-75px * var(--k));
+  bottom: calc(-6px * var(--k));
+}
+
+.mp-head {
+  position: absolute;
+  left: calc(var(--sl) + 2rem);
+  top: calc(var(--st) + 1.4rem);
+  pointer-events: none;
+}
+.mp-name {
+  font: 400 5.6rem/0.86 var(--display);
+  color: var(--chalk);
+}
+.mp-name.bus {
+  font-family: var(--bus);
+  font-size: 5rem;
+}
+.mp-word {
+  position: relative;
+  display: inline-block;
+  isolation: isolate;
+  -webkit-text-stroke: 0.15em var(--kaniki);
+  paint-order: stroke fill;
+}
+.mp-word::after {
+  content: attr(data-t);
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  color: var(--accent);
+  transform: translate(0.06em, 0.075em);
+  -webkit-text-stroke: 0.15em var(--accent);
+  paint-order: stroke fill;
+}
+.mp-word {
+  animation: mp-in 0.42s var(--sweep);
+}
+@keyframes mp-in {
+  from {
+    transform: translateY(0.5em) rotate(-3deg);
+    opacity: 0;
+  }
+  60% {
+    transform: translateY(-0.05em) rotate(0.6deg);
+  }
+}
+.mp-note {
+  display: inline-block;
+  margin-top: 0.5rem;
+  padding: 0.24rem 0.8rem 0.26rem;
+  background: var(--kaniki);
+  color: var(--chalk);
+  font: 600 1.15rem/1.2 var(--text);
+}
+.mp-alt {
+  display: inline-block;
+  vertical-align: top;
+  margin: 0.5rem 0 0 0.3rem;
+  padding: 0.18rem 0.8rem 0.14rem 0.6rem;
+  background: var(--chalk);
+  color: var(--kaniki);
+  font-size: 1.32rem;
+  line-height: 1.2;
+  min-width: 5.8rem;
+  text-align: right;
+}
+.mp-alt.over {
+  font-size: 1.1rem;
+  padding-top: 0.3rem;
+  padding-bottom: 0.27rem;
+}
+
+.mp-card {
+  position: absolute;
+  left: calc(var(--sl) + 1.6rem);
+  bottom: calc(var(--sb) + 1.6rem);
+  width: 25rem;
+  background: var(--weave) var(--cloth);
+  color: var(--on);
+  border: 1.5rem solid var(--cloth);
+  border-image: var(--frame) 100 / 1.5rem round;
+  padding: 1.1rem 1.3rem 0.9rem;
+  animation: from-left 0.46s 0.08s var(--sweep) backwards;
+}
+.mp-card .mid {
+  margin: 0.22rem 0 0.5rem;
+  font-size: 2.5rem;
+  line-height: 0.95;
+}
+.mp-card .mid.bus {
+  font-size: 2.1rem;
+  line-height: 1.05;
+}
+.fl {
+  display: grid;
+  gap: 0.36rem;
+  margin-top: 0.8rem;
+}
+.fl li {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.fl .feather {
+  height: 1.62rem;
+  width: auto;
+  flex: none;
+}
+.fl li.no {
+  color: var(--soft);
+}
+.mp-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0.9rem 0 0 -0.6rem;
+  min-height: 2.8rem;
+}
+.mp-foot .run {
+  font-size: 1.3em;
+  color: var(--on);
+  margin-left: 0.2rem;
+}
+.mp-go {
+  min-width: 9rem;
+  font-size: 1.8rem;
+}
+.mp-shut {
+  display: flex;
+  gap: 0.7rem;
+  align-items: center;
+  margin-top: 0.9rem;
+  color: var(--soft);
+}
+.mp-shut .lock {
+  width: 1.3rem;
+  flex: none;
+}
+.mp-back {
+  position: absolute;
+  right: calc(var(--sr) + 1.4rem);
+  top: calc(var(--st) + 1.2rem);
+  background: var(--kaniki);
+  color: var(--chalk);
+  padding-right: 1em;
+}
+.mp-back::after {
+  display: none;
+}
+.s-map.out {
+  transition: opacity 0.2s;
+  opacity: 0;
+}
+
+@media (orientation: portrait) {
+  .mp-name {
+    font-size: 4.6rem;
+  }
+  .mp-name.bus {
+    font-size: 3.9rem;
+  }
+  .mp-head {
+    left: calc(var(--sl) + 1.2rem);
+    top: calc(var(--st) + 1rem);
+  }
+  .mp-card {
+    left: 0;
+    right: 0;
+    width: auto;
+    bottom: 0;
+    border-width: var(--hem) 0 0;
+    border-image: none;
+    padding: 0.9rem 1.4rem calc(0.9rem + var(--sb));
+    min-height: 21rem;
+    display: flex;
+    flex-direction: column;
+    --hem: 2.6rem;
+    border-color: transparent;
+    animation-name: from-below;
+  }
+  .mp-card::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 100%;
+    height: var(--hem);
+    background: var(--edge-t) 0 0 / calc(var(--hem) * var(--pindo-ratio)) 100%;
+    background-repeat: round no-repeat;
+  }
+  .mp-foot {
+    margin-top: auto;
+    padding-top: 0.6rem;
+  }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .mp-name {
+    font-size: 3.4rem;
+  }
+  .mp-name.bus {
+    font-size: 3rem;
+  }
+  .mp-head {
+    left: auto;
+    right: calc(var(--sr) + 1.2rem);
+    top: calc(var(--st) + 0.8rem);
+    text-align: right;
+  }
+  .mp-back {
+    right: auto;
+    left: calc(var(--sl) + 0.8rem);
+    top: calc(var(--st) + 0.7rem);
+  }
+  .mp-card {
+    width: 24rem;
+    left: calc(var(--sl) + 0.8rem);
+    bottom: calc(var(--sb) + 0.8rem);
+    border-width: 1rem;
+    border-image-width: 1rem;
+    padding: 0.7rem 1rem 0.5rem;
+  }
+  .mp-card .mid {
+    font-size: 2rem;
+    margin-bottom: 0.3rem;
+  }
+  .fl {
+    margin-top: 0.5rem;
+    gap: 0.2rem;
+  }
+  .fl .feather {
+    height: 1.3rem;
+  }
+  .mp-foot {
+    margin-top: 0.4rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mp-word,
+  .mp-flag,
+  .mp-card {
+    animation: none;
+  }
+}
